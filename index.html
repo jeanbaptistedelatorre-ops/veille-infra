@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#6B1A14">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Veille INFRA">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="robots" content="noindex,nofollow">
+<title>Veille INFRA</title>
+<meta name="description" content="Veille infrastructures Afrique du groupe INFRAS : synthèse du jour, appels d'offres, actualités et concurrents sur huit pays.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Charte INFRAS v2.8 : Laterite #952822, Sable #F9D592, Brique #6B1A14, Argile #A8442D, Ocre #C49A3C,
+   Dune #E8D2A8, Pierre Claire #F5F1EB, Mortier #746F6B, Bitume #2A2320. Barlow Condensed (titres, UI) + Source Sans 3 (texte). */
+:root{color-scheme:light dark;
+ --bg:light-dark(#F5F1EB,#1d1816);--card:light-dark(#ffffff,#2a2320);--ink:light-dark(#2A2320,#f5f1eb);--soft:light-dark(#746F6B,#bcb3ab);
+ --line:light-dark(#E8D2A8,#463a33);--lat:light-dark(#952822,#e0806f);--brique:#6B1A14;--sable:#F9D592;--ocre:#C49A3C;--argile:#A8442D;
+ --chip:light-dark(#ffffff,#2a2320);--chipon:light-dark(#952822,#c9564a);--ok:light-dark(#3f6b3a,#8fc188);--warn:light-dark(#A8442D,#f0a58c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+h1,h2,h3,.ui{font-family:"Barlow Condensed",system-ui,sans-serif}
+a{color:var(--lat)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ocre);outline-offset:2px}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* En-tête */
+.top{background:var(--brique);color:#F5F1EB;border-bottom:6px solid var(--sable);padding-top:max(12px,env(safe-area-inset-top))}
+.top .wrap{display:flex;align-items:center;gap:14px;padding-block:10px 12px}
+.top img{height:40px;width:auto;flex:none}
+.top h1{margin:0;font-size:26px;font-weight:600;letter-spacing:.5px;line-height:1}
+.top h1 small{display:block;font:400 14px "Source Sans 3",sans-serif;color:var(--sable);letter-spacing:0;margin-top:3px}
+.top .sp{flex:1}
+.top button.ic{background:none;border:1px solid #ffffff40;color:#F5F1EB;border-radius:8px;min-height:40px;padding:0 12px}
+
+/* Filtres */
+.filters{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0 8px}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--chip);border-radius:999px;padding:6px 12px;min-height:36px;font:600 15px "Barlow Condensed",sans-serif;letter-spacing:.3px}
+.chip[aria-pressed=true]{background:var(--chipon);border-color:var(--chipon);color:#fff}
+.row2{display:flex;gap:8px;margin-top:8px}
+.row2 input,.row2 select{border:1px solid var(--line);background:var(--chip);border-radius:8px;min-height:40px;padding:0 10px}
+.row2 input{flex:1}
+
+/* Contenu */
+main{padding:14px 0 24px}
+.view[hidden]{display:none}
+.h2{font:700 30px/1.1 "Barlow Condensed",sans-serif;margin:6px 0 4px}
+.sub{color:var(--soft);margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+.card h3{margin:2px 0 6px;font-size:20px;font-weight:600;line-height:1.2}
+.card h3 a{color:inherit;text-decoration:none}
+.card h3 a:hover{text-decoration:underline}
+.card p{margin:6px 0}
+.meta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;color:var(--soft);font-size:14px}
+.tag{font:600 13px "Barlow Condensed",sans-serif;letter-spacing:.4px;text-transform:uppercase;border-radius:4px;padding:1px 6px;background:light-dark(#F9D59266,#F9D59222);color:var(--ink)}
+.tag.st{background:var(--lat);color:#fff}
+.due{font:600 15px "Barlow Condensed",sans-serif;color:var(--ink)}
+.due.soon{color:var(--warn)}
+.score{display:inline-flex;gap:2px;vertical-align:middle}
+.score i{width:7px;height:7px;border-radius:50%;background:var(--line)}
+.score i.on{background:var(--ocre)}
+.why{font-size:14px;color:var(--soft);border-left:3px solid var(--sable);padding-left:8px}
+.links{font-size:14px}
+.empty{color:var(--soft);text-align:center;padding:40px 10px}
+.days{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:12px}
+.days button{flex:none;border:1px solid var(--line);background:var(--chip);border-radius:10px;padding:4px 10px;min-width:56px;line-height:1.15}
+.days button b{display:block;font:700 20px "Barlow Condensed",sans-serif}
+.days button small{font-size:12px;color:var(--soft)}
+.days button[aria-current=true]{background:var(--brique);color:#fff;border-color:var(--brique)}
+.days button[aria-current=true] small{color:var(--sable)}
+.lead{font:400 22px/1.3 "Barlow Condensed",sans-serif;margin:0 0 10px}
+.pts{margin:0;padding-left:20px}
+.pts li{margin:4px 0}
+.cty h3{display:flex;align-items:center;gap:8px}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.stat{flex:1 1 120px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat b{display:block;font:700 28px/1 "Barlow Condensed",sans-serif;color:var(--lat)}
+.stat span{font-size:14px;color:var(--soft)}
+table.src{width:100%;border-collapse:collapse;font-size:14px}
+table.src th,table.src td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+table.src th{font:600 14px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.4px;color:var(--soft)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--line)}
+.dot.ok{background:var(--ok)}.dot.ko{background:var(--warn)}
+
+/* Navigation basse */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{flex:1;max-width:180px;background:none;border:0;padding:8px 4px 10px;min-height:60px;font:600 15px "Barlow Condensed",sans-serif;letter-spacing:.3px;color:var(--soft);border-top:3px solid transparent}
+nav.tabs button span{display:block;font-size:20px;line-height:1.1}
+nav.tabs button[aria-current=page]{color:var(--lat);border-top-color:var(--lat)}
+
+/* Connexion */
+.login{max-width:420px;margin:40px auto;padding:0 16px}
+.login .card{padding:22px}
+.login h2{font:700 28px "Barlow Condensed",sans-serif;margin:0 0 6px}
+.login label{display:block;font-weight:600;margin:14px 0 6px}
+.login input{width:100%;border:1px solid var(--line);background:var(--chip);border-radius:8px;min-height:46px;padding:0 12px;font-size:18px}
+.btn{display:inline-block;background:var(--lat);color:#fff;border:0;border-radius:8px;min-height:46px;padding:0 18px;font:600 18px "Barlow Condensed",sans-serif;letter-spacing:.4px;margin-top:14px}
+.btn.ghost{background:none;color:var(--lat);border:1px solid var(--line)}
+.msg{margin-top:12px;color:var(--soft);font-size:15px}
+.msg.err{color:var(--warn)}
+.banner{background:light-dark(#F9D59288,#F9D59222);border:1px solid var(--ocre);border-radius:10px;padding:8px 12px;margin-bottom:12px;font-size:14px}
+</style>
+</head>
+<body>
+
+<header class="top">
+ <div class="wrap">
+  <img src="logo-light.svg" alt="Infras">
+  <h1>Veille<small id="today">Infrastructures Afrique</small></h1>
+  <span class="sp"></span>
+  <button class="ic" id="refresh" type="button" hidden>Actualiser</button>
+  <button class="ic" id="logout" type="button" hidden>Sortir</button>
+ </div>
+</header>
+
+<section id="login" class="login" hidden>
+ <div class="card">
+  <h2>Accès réservé</h2>
+  <p class="sub" style="margin:0">La veille est réservée à l'équipe INFRAS. Entre ton email professionnel : tu reçois un code à 6 chiffres.</p>
+  <form id="f-email">
+   <label for="email">Email</label>
+   <input id="email" type="email" autocomplete="email" required placeholder="prenom.nom@infras…">
+   <button class="btn" type="submit">Recevoir le code</button>
+  </form>
+  <form id="f-code" hidden>
+   <label for="code">Code reçu par email</label>
+   <input id="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,8}" required>
+   <button class="btn" type="submit">Entrer</button>
+   <button class="btn ghost" type="button" id="back">Changer d'email</button>
+  </form>
+  <p class="msg" id="lmsg" role="status"></p>
+ </div>
+</section>
+
+<div id="app" hidden>
+ <div class="filters"><div class="wrap">
+  <div class="chips" id="cty" role="group" aria-label="Pays"></div>
+  <div class="row2">
+   <input id="q" type="search" placeholder="Rechercher (bailleur, projet, ville…)" aria-label="Rechercher">
+   <select id="sec" aria-label="Secteur">
+    <option value="">Tous secteurs</option>
+    <option value="transport">Transport</option><option value="eau">Eau et assainissement</option>
+    <option value="energie">Énergie</option><option value="urbain">Urbain et bâtiment</option><option value="ingenierie">Ingénierie, supervision</option>
+   </select>
+  </div>
+ </div></div>
+
+ <main class="wrap">
+  <div id="note"></div>
+  <section class="view" id="v-syn"></section>
+  <section class="view" id="v-ao" hidden></section>
+  <section class="view" id="v-actu" hidden></section>
+  <section class="view" id="v-conc" hidden></section>
+  <section class="view" id="v-src" hidden></section>
+ </main>
+
+ <nav class="tabs" aria-label="Rubriques">
+  <button data-v="syn" aria-current="page"><span>◉</span>Synthèse</button>
+  <button data-v="ao"><span>▤</span>Appels d'offres</button>
+  <button data-v="actu"><span>✦</span>Actualités</button>
+  <button data-v="conc"><span>⚑</span>Concurrents</button>
+  <button data-v="src"><span>⌁</span>Sources</button>
+ </nav>
+</div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const CTY={CIV:"Côte d'Ivoire",CMR:"Cameroun",SEN:"Sénégal",GIN:"Guinée",COG:"Congo-Brazzaville",MDG:"Madagascar",KEN:"Kenya",RWA:"Rwanda",AFR:"Afrique"};
+const SEC={transport:"Transport",eau:"Eau",energie:"Énergie",urbain:"Urbain",ingenierie:"Ingénierie"};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl=u=>/^https?:\/\//i.test(u||"")?u:"#";
+const todayISO=()=>new Date().toLocaleDateString("sv-SE",{timeZone:"Africa/Abidjan"});
+const fmt=(d,o={day:"numeric",month:"short"})=>d?new Date(d+"T12:00:00Z").toLocaleDateString("fr-FR",o):"";
+const daysTo=d=>Math.round((Date.parse(d+"T12:00:00Z")-Date.parse(todayISO()+"T12:00:00Z"))/864e5);
+
+const S={view:"syn",cty:new Set(),q:"",sec:"",day:null,items:[],digests:[],sources:[],demo:false};
+const cfg=window.VEILLE_CONFIG||{};
+const sb=(cfg.url&&cfg.key&&window.supabase)?window.supabase.createClient(cfg.url,cfg.key,{auth:{persistSession:true,autoRefreshToken:true}}):null;
+
+$("#today").textContent=new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",timeZone:"Africa/Abidjan"});
+
+/* ---------- Connexion par code ---------- */
+let pendingEmail="";
+$("#f-email").onsubmit=async e=>{e.preventDefault();
+ pendingEmail=$("#email").value.trim().toLowerCase();
+ const m=$("#lmsg");m.className="msg";m.textContent="Envoi du code…";
+ const {error}=await sb.auth.signInWithOtp({email:pendingEmail,options:{shouldCreateUser:true}});
+ if(error){m.className="msg err";m.textContent="Échec de l'envoi : "+error.message;return}
+ $("#f-email").hidden=true;$("#f-code").hidden=false;$("#code").focus();
+ m.textContent="Code envoyé à "+pendingEmail+". Regarde aussi les indésirables.";
+};
+$("#f-code").onsubmit=async e=>{e.preventDefault();
+ const m=$("#lmsg");m.className="msg";m.textContent="Vérification…";
+ const {error}=await sb.auth.verifyOtp({email:pendingEmail,token:$("#code").value.trim(),type:"email"});
+ if(error){m.className="msg err";m.textContent="Code refusé : "+error.message;return}
+ m.textContent="";start();
+};
+$("#back").onclick=()=>{$("#f-code").hidden=true;$("#f-email").hidden=false;$("#lmsg").textContent=""};
+$("#logout").onclick=async()=>{if(sb)await sb.auth.signOut();localStorage.removeItem("veille-cache");location.reload()};
+$("#refresh").onclick=()=>load(true);
+
+/* ---------- Données ---------- */
+async function load(force){
+ if(S.demo){S.items=DEMO.items;S.digests=DEMO.digests;S.sources=DEMO.sources;render();return}
+ const cache=JSON.parse(localStorage.getItem("veille-cache")||"null");
+ if(cache&&!force){Object.assign(S,cache);render()}
+ try{
+  const since=new Date(Date.now()-45*864e5).toISOString().slice(0,10);
+  const [it,dg,so]=await Promise.all([
+   sb.from("items").select("*").or(`d.gte.${since},deadline.gte.${todayISO()}`).order("d",{ascending:false}).limit(1500),
+   sb.from("digests").select("d,data").order("d",{ascending:false}).limit(21),
+   sb.from("sources").select("id,name,category,countries,mode,frequency,relevance,status,wave,last_ok_at,last_item_at,last_error,url").order("wave",{ascending:true,nullsFirst:false}).order("relevance",{ascending:false})
+  ]);
+  const err=it.error||dg.error||so.error;
+  if(err)throw err;
+  S.items=it.data;S.digests=dg.data;S.sources=so.data;
+  if(!S.items.length&&!S.digests.length){
+   const ok=await sb.from("allowed_emails").select("email").limit(1);
+   if(!ok.data||!ok.data.length){note("Ton email n'est pas encore autorisé. Demande l'accès à Jean-Baptiste de la Torre.");}
+  }
+  localStorage.setItem("veille-cache",JSON.stringify({items:S.items,digests:S.digests,sources:S.sources}));
+  render();
+ }catch(e){note(cache?"Hors connexion : affichage de la dernière veille chargée.":"Chargement impossible : "+esc(e.message||e))}
+}
+function note(t){$("#note").innerHTML=t?`<div class="banner">${t}</div>`:""}
+
+/* ---------- Filtres ---------- */
+function chips(){
+ $("#cty").innerHTML=`<button class="chip" data-c="" aria-pressed="${!S.cty.size}">Tous</button>`+
+  Object.entries(CTY).map(([k,v])=>`<button class="chip" data-c="${k}" aria-pressed="${S.cty.has(k)}">${esc(v)}</button>`).join("");
+ $("#cty").querySelectorAll("button").forEach(b=>b.onclick=()=>{const c=b.dataset.c;
+  if(!c)S.cty.clear();else S.cty.has(c)?S.cty.delete(c):S.cty.add(c);chips();render()});
+}
+$("#q").oninput=e=>{S.q=e.target.value.toLowerCase();render()};
+$("#sec").onchange=e=>{S.sec=e.target.value;render()};
+function pass(i){
+ if(S.cty.size&&!(i.countries||[]).some(c=>S.cty.has(c)))return false;
+ if(S.sec&&!(i.sectors||[]).includes(S.sec))return false;
+ if(S.q){const t=[i.title,i.summary,i.funder,i.buyer,i.source,i.reference].join(" ").toLowerCase();if(!t.includes(S.q))return false}
+ return true;
+}
+
+/* ---------- Rendu ---------- */
+document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>{S.view=b.dataset.v;
+ document.querySelectorAll("nav.tabs button").forEach(x=>x.setAttribute("aria-current",x===b?"page":"false"));
+ document.querySelectorAll(".view").forEach(v=>v.hidden=v.id!=="v-"+S.view);window.scrollTo(0,0);render()});
+
+const ctyTags=a=>(a||[]).map(c=>`<span class="tag">${esc(CTY[c]||c)}</span>`).join("");
+const score=n=>n?`<span class="score" title="Pertinence ${n}/5" aria-label="Pertinence ${n} sur 5">${[1,2,3,4,5].map(k=>`<i class="${k<=n?"on":""}"></i>`).join("")}</span>`:"";
+function card(i){
+ const due=i.deadline?daysTo(i.deadline):null;
+ const dueTxt=due==null?"":due<0?`Clos le ${fmt(i.deadline)}`:due===0?"Remise aujourd'hui":`Remise le ${fmt(i.deadline,{day:"numeric",month:"short",year:"numeric"})} · J-${due}`;
+ const links=(i.links||[]).filter(l=>l&&l.u).map(l=>`<a href="${esc(safeUrl(l.u))}" target="_blank" rel="noopener">${esc(l.s||"lien")}</a>`).join(" · ");
+ return `<article class="card">
+  <div class="meta">${i.stage?`<span class="tag st">${esc(i.stage)}</span>`:""}${ctyTags(i.countries)}${score(i.score)}<span>${esc(fmt(i.published_at||i.d))}</span></div>
+  <h3><a href="${esc(safeUrl(i.url))}" target="_blank" rel="noopener">${esc(i.title)}</a></h3>
+  ${dueTxt?`<div class="due ${due!=null&&due>=0&&due<=10?"soon":""}">${dueTxt}</div>`:""}
+  ${i.summary?`<p>${esc(i.summary)}</p>`:""}
+  ${i.why?`<p class="why">${esc(i.why)}</p>`:""}
+  <div class="meta">${[i.funder&&"Bailleur : "+esc(i.funder),i.buyer&&"Maître d'ouvrage : "+esc(i.buyer),i.budget&&"Budget : "+esc(i.budget),i.reference&&"Réf. "+esc(i.reference)].filter(Boolean).join(" · ")}</div>
+  <div class="meta links">Source : <a href="${esc(safeUrl(i.url))}" target="_blank" rel="noopener">${esc(i.source)}</a>${links?" · "+links:""}</div>
+ </article>`;
+}
+function list(arr,emptyTxt){return arr.length?arr.map(card).join(""):`<p class="empty">${emptyTxt}</p>`}
+
+function render(){
+ const it=S.items.filter(pass);
+ if(S.view==="syn")renderSyn(it);
+ if(S.view==="ao"){
+  const t=todayISO();
+  const open=it.filter(i=>i.kind==="ao"&&(!i.deadline||i.deadline>=t)).sort((a,b)=>(a.deadline||"9999").localeCompare(b.deadline||"9999")||(b.score||0)-(a.score||0));
+  const closed=it.filter(i=>i.kind==="ao"&&i.deadline&&i.deadline<t).sort((a,b)=>b.deadline.localeCompare(a.deadline)).slice(0,30);
+  $("#v-ao").innerHTML=`<h2 class="h2">Appels d'offres</h2><p class="sub">${open.length} ouverts, triés par date limite de remise.</p>`+list(open,"Aucun appel d'offres ouvert pour ces filtres.")+
+   (closed.length?`<h2 class="h2" style="font-size:22px;margin-top:22px">Récemment clos</h2>`+closed.map(card).join(""):"");
+ }
+ if(S.view==="actu"){const a=it.filter(i=>i.kind==="actu").sort((a,b)=>(b.d+(b.score||0)).localeCompare(a.d+(a.score||0)));
+  $("#v-actu").innerHTML=`<h2 class="h2">Actualités</h2><p class="sub">Projets, financements, nominations et attributions, les plus récents d'abord.</p>`+list(a,"Aucune actualité pour ces filtres.")}
+ if(S.view==="conc"){const a=it.filter(i=>i.kind==="concurrent").sort((a,b)=>b.d.localeCompare(a.d));
+  $("#v-conc").innerHTML=`<h2 class="h2">Concurrents et partenaires</h2><p class="sub">Contrats gagnés, implantations et mouvements des bureaux d'ingénierie et entreprises.</p>`+list(a,"Rien de nouveau pour ces filtres.")}
+ if(S.view==="src")renderSrc();
+}
+
+function renderSyn(it){
+ const days=S.digests.map(x=>x.d);
+ if(!S.day||!days.includes(S.day))S.day=days[0]||null;
+ const dg=S.digests.find(x=>x.d===S.day);
+ const strip=days.length?`<div class="days">${days.map(d=>`<button data-d="${d}" aria-current="${d===S.day}"><b>${new Date(d+"T12:00:00Z").getUTCDate()}</b><small>${fmt(d,{weekday:"short"})}</small></button>`).join("")}</div>`:"";
+ if(!dg){$("#v-syn").innerHTML=strip+`<p class="empty">La première synthèse sera publiée demain matin.</p>`;bindDays();return}
+ const x=dg.data||{};
+ const dayItems=it.filter(i=>i.d===S.day);
+ const ao=dayItems.filter(i=>i.kind==="ao"),top=dayItems.filter(i=>(i.score||0)>=4).sort((a,b)=>(b.score||0)-(a.score||0)).slice(0,6);
+ const t=todayISO(),soon=it.filter(i=>i.kind==="ao"&&i.deadline&&daysTo(i.deadline)>=0&&daysTo(i.deadline)<=10);
+ const ctys=Object.entries(x.countries||{}).filter(([k])=>!S.cty.size||S.cty.has(k));
+ $("#v-syn").innerHTML=strip+
+  `<h2 class="h2">Synthèse du ${fmt(S.day,{weekday:"long",day:"numeric",month:"long"})}</h2>`+
+  `<div class="stats"><div class="stat"><b>${ao.length}</b><span>nouveaux AO / AMI</span></div><div class="stat"><b>${dayItems.filter(i=>i.kind==="actu").length}</b><span>actualités</span></div><div class="stat"><b>${soon.length}</b><span>remises sous 10 jours</span></div></div>`+
+  (x.headline?`<p class="lead">${esc(x.headline)}</p>`:"")+
+  (x.points&&x.points.length?`<div class="card"><h3>À retenir</h3><ul class="pts">${x.points.map(p=>`<li>${esc(p)}</li>`).join("")}</ul></div>`:"")+
+  (top.length?`<h2 class="h2" style="font-size:22px;margin-top:18px">Les plus pertinents du jour</h2>`+top.map(card).join(""):"")+
+  (ctys.length?`<h2 class="h2" style="font-size:22px;margin-top:18px">Par pays</h2>`+ctys.map(([k,v])=>`<div class="card cty"><h3>${esc(CTY[k]||k)}</h3><p>${esc(v)}</p></div>`).join(""):"")+
+  (x.watch&&x.watch.length?`<div class="card"><h3>À surveiller</h3><ul class="pts">${x.watch.map(p=>`<li>${esc(p)}</li>`).join("")}</ul></div>`:"")+
+  (x.sources_note?`<p class="sub" style="margin-top:14px">${esc(x.sources_note)}</p>`:"");
+ bindDays();
+}
+function bindDays(){document.querySelectorAll(".days button").forEach(b=>b.onclick=()=>{S.day=b.dataset.d;render()})}
+
+function renderSrc(){
+ const q=S.q;const rows=S.sources.filter(s=>!q||[s.name,s.category,s.countries].join(" ").toLowerCase().includes(q));
+ const on=S.sources.filter(s=>s.wave);
+ $("#v-src").innerHTML=`<h2 class="h2">Sources</h2><p class="sub">${S.sources.length} sources au référentiel, dont ${on.length} branchées. Le point vert indique une lecture réussie ces 3 derniers jours.</p>
+ <div class="card" style="overflow-x:auto"><table class="src"><thead><tr><th>Source</th><th>Pays</th><th>Mode</th><th>Vague</th><th>Dernière lecture</th></tr></thead><tbody>
+ ${rows.map(s=>{const ok=s.last_ok_at&&(Date.now()-Date.parse(s.last_ok_at))<3*864e5;
+  return `<tr><td><span class="dot ${s.wave?(ok?"ok":"ko"):""}"></span>${s.url&&/^https?:/.test(s.url)?`<a href="${esc(s.url.split(/\s*;\s*|\s+/)[0])}" target="_blank" rel="noopener">${esc(s.name)}</a>`:esc(s.name)}<br><small style="color:var(--soft)">${esc(s.category||"")}${s.status==="morte"?" · morte":""}</small></td><td>${esc(s.countries||"")}</td><td>${esc(s.mode||"")}</td><td>${s.wave||"–"}</td><td>${s.last_ok_at?esc(new Date(s.last_ok_at).toLocaleDateString("fr-FR")):"–"}${s.last_error?`<br><small style="color:var(--warn)">${esc(s.last_error)}</small>`:""}</td></tr>`}).join("")}
+ </tbody></table></div>`;
+}
+
+/* ---------- Démarrage ---------- */
+async function start(){
+ $("#login").hidden=true;$("#app").hidden=false;$("#refresh").hidden=false;$("#logout").hidden=S.demo;chips();load();
+}
+
+
+/* Exemples fictifs pour le mode démonstration (?demo) uniquement */
+const DEMO=(()=>{const t=todayISO(),add=n=>new Date(Date.parse(t+"T12:00:00Z")+n*864e5).toISOString().slice(0,10);
+ return{items:[
+  {d:t,kind:"ao",stage:"AMI",title:"Exemple fictif : AMI pour la supervision de travaux routiers",summary:"Exemple affiché en mode démonstration pour montrer la mise en page d'un avis : objet, bailleur, maître d'ouvrage et date limite.",countries:["CIV"],sectors:["transport","ingenierie"],funder:"Bailleur (exemple)",buyer:"Maître d'ouvrage (exemple)",deadline:add(8),source:"Source (exemple)",url:"#",score:5,why:"Exemple : mission de supervision routière, cœur de métier.",links:[]},
+  {d:t,kind:"ao",stage:"AO",title:"Exemple fictif : étude de faisabilité d'un réseau d'eau potable",summary:"Exemple de fiche d'appel d'offres.",countries:["SEN"],sectors:["eau"],funder:"Bailleur (exemple)",deadline:add(24),source:"Source (exemple)",url:"#",score:4,links:[]},
+  {d:t,kind:"actu",title:"Exemple fictif : financement annoncé pour un projet portuaire",summary:"Exemple d'actualité résumée en deux phrases.",countries:["CMR"],sectors:["transport"],source:"Média (exemple)",url:"#",score:4,links:[]},
+  {d:t,kind:"concurrent",title:"Exemple fictif : un bureau d'études remporte un contrat",summary:"Exemple de veille concurrentielle.",countries:["KEN"],sectors:["ingenierie"],source:"Site (exemple)",url:"#",score:3,links:[]}],
+ digests:[{d:t,data:{headline:"Exemple fictif : la synthèse du jour tient en une phrase.",points:["Premier point à retenir (exemple).","Deuxième point à retenir (exemple)."],countries:{CIV:"Exemple de paragraphe pour la Côte d'Ivoire.",CMR:"Exemple de paragraphe pour le Cameroun."},watch:["Exemple : échéance à surveiller."]}}],
+ sources:[{id:1,name:"Banque mondiale (Procurement)",category:"bailleur",countries:"Afrique",mode:"API",wave:1,url:"https://projects.worldbank.org/en/projects-operations/procurement"}]}})();
+
+(async()=>{
+ if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+ S.demo=new URLSearchParams(location.search).has("demo");
+ if(S.demo){note("Mode démonstration : exemples fictifs, sans lien avec la base.");start();return}
+ if(!sb){$("#app").hidden=false;note("Configuration en cours : la base de données n'est pas encore branchée.");return}
+ const {data}=await sb.auth.getSession();
+ if(data.session)start();else $("#login").hidden=false;
+})();
+</script>
+</body>
+</html>
