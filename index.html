@@ -230,8 +230,7 @@ async function load(force){
   if(err)throw err;
   S.items=it.data;S.digests=dg.data;S.sources=so.data;
   if(!S.items.length&&!S.digests.length){
-   const ok=await sb.from("allowed_emails").select("email").limit(1);
-   if(!ok.data||!ok.data.length){note("Ton email n'est pas encore autorisé. Demande l'accès à Jean-Baptiste de la Torre.");}
+   note("La première veille arrive demain matin, vers 6 h 15 (heure de Paris).");
   }
   localStorage.setItem("veille-cache",JSON.stringify({items:S.items,digests:S.digests,sources:S.sources}));
   render();
@@ -331,7 +330,7 @@ function renderSrc(){
 
 /* ---------- Démarrage ---------- */
 async function start(){
- $("#login").hidden=true;$("#app").hidden=false;$("#refresh").hidden=false;$("#logout").hidden=S.demo;chips();load();
+ $("#login").hidden=true;$("#app").hidden=false;$("#refresh").hidden=false;$("#logout").hidden=true;chips();load();
 }
 
 
@@ -350,8 +349,7 @@ const DEMO=(()=>{const t=todayISO(),add=n=>new Date(Date.parse(t+"T12:00:00Z")+n
  S.demo=new URLSearchParams(location.search).has("demo");
  if(S.demo){note("Mode démonstration : exemples fictifs, sans lien avec la base.");start();return}
  if(!sb){$("#app").hidden=false;note("Configuration en cours : la base de données n'est pas encore branchée.");return}
- const {data}=await sb.auth.getSession();
- if(data.session)start();else $("#login").hidden=false;
+ start(); // lecture ouverte à toute personne qui a le lien (connexion retirée le 08/12)
 })();
 </script>
 </body>

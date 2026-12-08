@@ -98,3 +98,11 @@ create policy "soi-meme" on public.allowed_emails for select to authenticated
 grant usage on schema public to authenticated;
 grant select on public.items, public.digests, public.sources, public.allowed_emails to authenticated;
 revoke all on public.items, public.digests, public.sources, public.allowed_emails from anon;
+
+-- 6. Lecture publique (décision du 08/12/2026 : l'app se partage par simple lien, comme l'appli Espagne).
+--    Pour revenir à l'accès réservé : supprimer ces trois politiques et révoquer select à anon.
+grant usage on schema public to anon;
+grant select on public.items, public.digests, public.sources to anon;
+create policy "lecture publique" on public.items   for select to anon using (true);
+create policy "lecture publique" on public.digests for select to anon using (true);
+create policy "lecture publique" on public.sources for select to anon using (true);
