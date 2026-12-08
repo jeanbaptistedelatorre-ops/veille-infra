@@ -93,3 +93,8 @@ create policy "lecture equipe" on public.sources for select to authenticated usi
 -- chacun peut vérifier qu'il est autorisé (et rien d'autre)
 create policy "soi-meme" on public.allowed_emails for select to authenticated
   using (lower(email) = lower(coalesce(auth.jwt() ->> 'email', '')));
+
+-- 5. Droits d'API explicites (projet créé sans « Grant API access automatically »)
+grant usage on schema public to authenticated;
+grant select on public.items, public.digests, public.sources, public.allowed_emails to authenticated;
+revoke all on public.items, public.digests, public.sources, public.allowed_emails from anon;
