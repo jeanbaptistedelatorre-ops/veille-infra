@@ -53,7 +53,7 @@ PÉRIMÈTRE
    }
    Les jours calmes, dis-le simplement : pas de remplissage.
 7. SANTÉ DES SOURCES. Pour chaque source lue : update public.sources set last_ok_at = now(), last_error = null where id in (...) ; pour celles qui ont donné au moins un élément : last_item_at = now() ; pour les échecs : update public.sources set last_error = '<message court>' where id = <id>.
-8. Termine par un message d'une ligne : nombre d'AO / actus / concurrents publiés, la phrase « headline », et les sources en échec.
+8. Termine par un message d'une ligne : nombre d'AO / actus / concurrents / contextes pays publiés, la phrase « headline », et les sources en échec.
 
 RÈGLES
 - N'écris que dans public.items, public.digests et les colonnes last_ok_at, last_item_at, last_error de public.sources, du projet mltbxgkjhxfyjfggwwpx.
