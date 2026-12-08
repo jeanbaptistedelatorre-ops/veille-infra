@@ -6,7 +6,7 @@
 create table if not exists public.items (
   id            bigint generated always as identity primary key,
   d             date        not null,                 -- jour de veille où l'élément a été collecté
-  kind          text        not null check (kind in ('ao','actu','concurrent')),
+  kind          text        not null check (kind in ('ao','actu','concurrent','contexte')),
   stage         text,                                 -- AO : 'AMI', 'AO', 'Avis général', 'Pré-qualification', 'Attribution', 'Résultat'
   title         text        not null,
   summary       text,                                 -- résumé en 2-3 phrases, en français

@@ -72,6 +72,10 @@ main{padding:14px 0 24px}
 .score{display:inline-flex;gap:2px;vertical-align:middle}
 .score i{width:7px;height:7px;border-radius:50%;background:var(--line)}
 .score i.on{background:var(--ocre)}
+.ctx{border-left:6px solid var(--brique);background:light-dark(#FBF1DE,#33271f)}
+.ctxlab{font:700 13px "Barlow Condensed",sans-serif;letter-spacing:.6px;text-transform:uppercase;color:var(--lat)}
+.ctxbox{margin:4px 0 14px}
+.ctxbox>.ctxhead{font:700 22px "Barlow Condensed",sans-serif;margin:0 0 6px;color:var(--lat)}
 .why{font-size:14px;color:var(--soft);border-left:3px solid var(--sable);padding-left:8px}
 .links{font-size:14px}
 .empty{color:var(--soft);text-align:center;padding:40px 10px}
@@ -249,7 +253,7 @@ $("#q").oninput=e=>{S.q=e.target.value.toLowerCase();render()};
 $("#sec").onchange=e=>{S.sec=e.target.value;render()};
 function pass(i){
  if(S.cty.size&&!(i.countries||[]).some(c=>S.cty.has(c)))return false;
- if(S.sec&&!(i.sectors||[]).includes(S.sec))return false;
+ if(S.sec&&i.kind!=="contexte"&&!(i.sectors||[]).includes(S.sec))return false;
  if(S.q){const t=[i.title,i.summary,i.funder,i.buyer,i.source,i.reference].join(" ").toLowerCase();if(!t.includes(S.q))return false}
  return true;
 }
@@ -265,8 +269,9 @@ function card(i){
  const due=i.deadline?daysTo(i.deadline):null;
  const dueTxt=due==null?"":due<0?`Clos le ${fmt(i.deadline)}`:due===0?"Remise aujourd'hui":`Remise le ${fmt(i.deadline,{day:"numeric",month:"short",year:"numeric"})} · J-${due}`;
  const links=(i.links||[]).filter(l=>l&&l.u).map(l=>`<a href="${esc(safeUrl(l.u))}" target="_blank" rel="noopener">${esc(l.s||"lien")}</a>`).join(" · ");
- return `<article class="card">
-  <div class="meta">${i.stage?`<span class="tag st">${esc(i.stage)}</span>`:""}${ctyTags(i.countries)}${score(i.score)}<span>${esc(fmt(i.published_at||i.d))}</span></div>
+ const ctx=i.kind==="contexte";
+ return `<article class="card${ctx?" ctx":""}">
+  <div class="meta">${ctx?`<span class="ctxlab">⚑ Contexte pays</span>`:""}${i.stage?`<span class="tag st">${esc(i.stage)}</span>`:""}${ctyTags(i.countries)}${score(i.score)}<span>${esc(fmt(i.published_at||i.d))}</span></div>
   <h3><a href="${esc(safeUrl(i.url))}" target="_blank" rel="noopener">${esc(i.title)}</a></h3>
   ${dueTxt?`<div class="due ${due!=null&&due>=0&&due<=10?"soon":""}">${dueTxt}</div>`:""}
   ${i.summary?`<p>${esc(i.summary)}</p>`:""}
@@ -288,12 +293,17 @@ function render(){
    (closed.length?`<h2 class="h2" style="font-size:22px;margin-top:22px">Récemment clos</h2>`+closed.map(card).join(""):"");
  }
  if(S.view==="actu"){const a=it.filter(i=>i.kind==="actu").sort((a,b)=>(b.d+(b.score||0)).localeCompare(a.d+(a.score||0)));
-  $("#v-actu").innerHTML=`<h2 class="h2">Actualités</h2><p class="sub">Projets, financements, nominations et attributions, les plus récents d'abord.</p>`+list(a,"Aucune actualité pour ces filtres.")}
+  const cx=ctxItems(it,todayISO(),30);
+  $("#v-actu").innerHTML=(cx.length?`<div class="ctxbox"><div class="ctxhead">⚑ Contexte pays (30 derniers jours)</div>${cx.map(card).join("")}</div>`:"")+
+   `<h2 class="h2">Actualités</h2><p class="sub">Projets, financements, nominations et attributions, les plus récents d'abord.</p>`+list(a,"Aucune actualité pour ces filtres.")}
  if(S.view==="conc"){const a=it.filter(i=>i.kind==="concurrent").sort((a,b)=>b.d.localeCompare(a.d));
   $("#v-conc").innerHTML=`<h2 class="h2">Concurrents et partenaires</h2><p class="sub">Contrats gagnés, implantations et mouvements des bureaux d'ingénierie et entreprises.</p>`+list(a,"Rien de nouveau pour ces filtres.")}
  if(S.view==="src")renderSrc();
 }
 
+/* Contexte pays : événements majeurs (politique, sécurité, économie, bailleurs), affichés à part */
+function ctxItems(it,day,n){const from=new Date(Date.parse(day+"T12:00:00Z")-(n-1)*864e5).toISOString().slice(0,10);
+ return it.filter(i=>i.kind==="contexte"&&i.d<=day&&i.d>=from).sort((a,b)=>b.d.localeCompare(a.d)||(b.score||0)-(a.score||0))}
 function renderSyn(it){
  const days=S.digests.map(x=>x.d);
  if(!S.day||!days.includes(S.day))S.day=days[0]||null;
@@ -302,13 +312,15 @@ function renderSyn(it){
  if(!dg){$("#v-syn").innerHTML=strip+`<p class="empty">La première synthèse sera publiée demain matin.</p>`;bindDays();return}
  const x=dg.data||{};
  const dayItems=it.filter(i=>i.d===S.day);
- const ao=dayItems.filter(i=>i.kind==="ao"),top=dayItems.filter(i=>(i.score||0)>=4).sort((a,b)=>(b.score||0)-(a.score||0)).slice(0,6);
+ const cx=ctxItems(it,S.day,7);
+ const ao=dayItems.filter(i=>i.kind==="ao"),top=dayItems.filter(i=>i.kind!=="contexte"&&(i.score||0)>=4).sort((a,b)=>(b.score||0)-(a.score||0)).slice(0,6);
  const t=todayISO(),soon=it.filter(i=>i.kind==="ao"&&i.deadline&&daysTo(i.deadline)>=0&&daysTo(i.deadline)<=10);
  const ctys=Object.entries(x.countries||{}).filter(([k])=>!S.cty.size||S.cty.has(k));
  $("#v-syn").innerHTML=strip+
   `<h2 class="h2">Synthèse du ${fmt(S.day,{weekday:"long",day:"numeric",month:"long"})}</h2>`+
   `<div class="stats"><div class="stat"><b>${ao.length}</b><span>nouveaux AO / AMI</span></div><div class="stat"><b>${dayItems.filter(i=>i.kind==="actu").length}</b><span>actualités</span></div><div class="stat"><b>${soon.length}</b><span>remises sous 10 jours</span></div></div>`+
   (x.headline?`<p class="lead">${esc(x.headline)}</p>`:"")+
+  (cx.length?`<div class="ctxbox"><div class="ctxhead">⚑ Contexte pays</div>${cx.map(card).join("")}</div>`:"")+
   (x.points&&x.points.length?`<div class="card"><h3>À retenir</h3><ul class="pts">${x.points.map(p=>`<li>${esc(p)}</li>`).join("")}</ul></div>`:"")+
   (top.length?`<h2 class="h2" style="font-size:22px;margin-top:18px">Les plus pertinents du jour</h2>`+top.map(card).join(""):"")+
   (ctys.length?`<h2 class="h2" style="font-size:22px;margin-top:18px">Par pays</h2>`+ctys.map(([k,v])=>`<div class="card cty"><h3>${esc(CTY[k]||k)}</h3><p>${esc(v)}</p></div>`).join(""):"")+
@@ -340,6 +352,7 @@ const DEMO=(()=>{const t=todayISO(),add=n=>new Date(Date.parse(t+"T12:00:00Z")+n
   {d:t,kind:"ao",stage:"AMI",title:"Exemple fictif : AMI pour la supervision de travaux routiers",summary:"Exemple affiché en mode démonstration pour montrer la mise en page d'un avis : objet, bailleur, maître d'ouvrage et date limite.",countries:["CIV"],sectors:["transport","ingenierie"],funder:"Bailleur (exemple)",buyer:"Maître d'ouvrage (exemple)",deadline:add(8),source:"Source (exemple)",url:"#",score:5,why:"Exemple : mission de supervision routière, cœur de métier.",links:[]},
   {d:t,kind:"ao",stage:"AO",title:"Exemple fictif : étude de faisabilité d'un réseau d'eau potable",summary:"Exemple de fiche d'appel d'offres.",countries:["SEN"],sectors:["eau"],funder:"Bailleur (exemple)",deadline:add(24),source:"Source (exemple)",url:"#",score:4,links:[]},
   {d:t,kind:"actu",title:"Exemple fictif : financement annoncé pour un projet portuaire",summary:"Exemple d'actualité résumée en deux phrases.",countries:["CMR"],sectors:["transport"],source:"Média (exemple)",url:"#",score:4,links:[]},
+  {d:t,kind:"contexte",stage:"Économie",title:"Exemple fictif : accord avec le FMI sur un nouveau programme",summary:"Exemple d'information générale importante sur un pays, affichée à part.",countries:["MDG"],sectors:[],source:"Média (exemple)",url:"#",score:4,why:"Exemple : peut débloquer des financements de bailleurs.",links:[]},
   {d:t,kind:"concurrent",title:"Exemple fictif : un bureau d'études remporte un contrat",summary:"Exemple de veille concurrentielle.",countries:["KEN"],sectors:["ingenierie"],source:"Site (exemple)",url:"#",score:3,links:[]}],
  digests:[{d:t,data:{headline:"Exemple fictif : la synthèse du jour tient en une phrase.",points:["Premier point à retenir (exemple).","Deuxième point à retenir (exemple)."],countries:{CIV:"Exemple de paragraphe pour la Côte d'Ivoire.",CMR:"Exemple de paragraphe pour le Cameroun."},watch:["Exemple : échéance à surveiller."]}}],
  sources:[{id:1,name:"Banque mondiale (Procurement)",category:"bailleur",countries:"Afrique",mode:"API",wave:1,url:"https://projects.worldbank.org/en/projects-operations/procurement"}]}})();
