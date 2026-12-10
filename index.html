@@ -228,7 +228,7 @@ async function load(force){
   const [it,dg,so]=await Promise.all([
    sb.from("items").select("*").or(`d.gte.${since},deadline.gte.${todayISO()}`).order("d",{ascending:false}).limit(1500),
    sb.from("digests").select("d,data").order("d",{ascending:false}).limit(21),
-   sb.from("sources").select("id,name,category,countries,mode,frequency,relevance,status,wave,last_ok_at,last_item_at,last_error,url").order("wave",{ascending:true,nullsFirst:false}).order("relevance",{ascending:false})
+   sb.from("sources").select("id,name,category,countries,mode,access,frequency,relevance,status,wave,last_ok_at,last_item_at,last_error,url").order("wave",{ascending:true,nullsFirst:false}).order("relevance",{ascending:false})
   ]);
   const err=it.error||dg.error||so.error;
   if(err)throw err;
@@ -332,11 +332,12 @@ function bindDays(){document.querySelectorAll(".days button").forEach(b=>b.oncli
 
 function renderSrc(){
  const q=S.q;const rows=S.sources.filter(s=>!q||[s.name,s.category,s.countries].join(" ").toLowerCase().includes(q));
- const on=S.sources.filter(s=>s.wave);
- $("#v-src").innerHTML=`<h2 class="h2">Sources</h2><p class="sub">${S.sources.length} sources au référentiel, dont ${on.length} branchées. Le point vert indique une lecture réussie ces 3 derniers jours.</p>
- <div class="card" style="overflow-x:auto"><table class="src"><thead><tr><th>Source</th><th>Pays</th><th>Mode</th><th>Vague</th><th>Dernière lecture</th></tr></thead><tbody>
- ${rows.map(s=>{const ok=s.last_ok_at&&(Date.now()-Date.parse(s.last_ok_at))<3*864e5;
-  return `<tr><td><span class="dot ${s.wave?(ok?"ok":"ko"):""}"></span>${s.url&&/^https?:/.test(s.url)?`<a href="${esc(s.url.split(/\s*;\s*|\s+/)[0])}" target="_blank" rel="noopener">${esc(s.name)}</a>`:esc(s.name)}<br><small style="color:var(--soft)">${esc(s.category||"")}${s.status==="morte"?" · morte":""}</small></td><td>${esc(s.countries||"")}</td><td>${esc(s.mode||"")}</td><td>${s.wave||"–"}</td><td>${s.last_ok_at?esc(new Date(s.last_ok_at).toLocaleDateString("fr-FR")):"–"}${s.last_error?`<br><small style="color:var(--warn)">${esc(s.last_error)}</small>`:""}</td></tr>`}).join("")}
+ const RY={1:"Chaque matin",2:"Chaque matin",3:"Chaque semaine",4:"Chaque semaine (peu active)"};
+ const n=w=>S.sources.filter(s=>w.includes(s.wave)).length;
+ $("#v-src").innerHTML=`<h2 class="h2">Sources</h2><p class="sub">${S.sources.length} sources au référentiel : ${n([1,2])} lues chaque matin, ${n([3,4])} lues chaque semaine en rotation, les autres couvertes par une autre source ou pas lisibles par le robot (voir la colonne Accès). Le point vert indique une lecture réussie récente.</p>
+ <div class="card" style="overflow-x:auto"><table class="src"><thead><tr><th>Source</th><th>Pays</th><th>Accès</th><th>Rythme</th><th>Dernière lecture</th></tr></thead><tbody>
+ ${rows.map(s=>{const lim=(s.wave>=3?8:3)*864e5;const ok=s.last_ok_at&&(Date.now()-Date.parse(s.last_ok_at))<lim;
+  return `<tr><td><span class="dot ${s.wave?(ok?"ok":"ko"):""}"></span>${s.url&&/^https?:/.test(s.url)?`<a href="${esc(s.url.split(/\s*;\s*|\s+/)[0])}" target="_blank" rel="noopener">${esc(s.name)}</a>`:esc(s.name)}<br><small style="color:var(--soft)">${esc(s.category||"")}${s.status==="morte"?" · morte":""}</small></td><td>${esc(s.countries||"")}</td><td>${esc(s.access||s.mode||"")}</td><td>${RY[s.wave]||"–"}</td><td>${s.last_ok_at?esc(new Date(s.last_ok_at).toLocaleDateString("fr-FR")):"–"}${s.last_error?`<br><small style="color:var(--warn)">${esc(s.last_error)}</small>`:""}</td></tr>`}).join("")}
  </tbody></table></div>`;
 }
 
