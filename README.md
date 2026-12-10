@@ -4,7 +4,7 @@ Application installable (iPhone, Android, ordinateur) de veille infrastructures 
 
 - **App** : page web statique (`index.html`, `sw.js`, `manifest.webmanifest`) publiée par GitHub Pages. Aucune donnée dans ce dépôt.
 - **Données** : base Supabase `veille-infra` (tables `items`, `digests`, `sources`, `allowed_emails`). Lecture réservée aux emails autorisés (RLS), connexion par code reçu par email.
-- **Alimentation** : une tâche Claude planifiée chaque matin collecte les sources, note leur pertinence, résume et écrit dans Supabase. Voir `docs/tache-quotidienne.md`.
+- **Alimentation** : une tâche Claude planifiée chaque matin collecte les sources prioritaires, note leur pertinence, résume et écrit la synthèse dans Supabase (`docs/tache-quotidienne.md`). Une seconde tâche, l'après-midi du lundi au samedi, lit en rotation les autres sources lisibles pour que chacune soit vue au moins une fois par semaine (`docs/tache-rotation.md`).
 - **Schéma** : `supabase/schema.sql` ; référentiel des sources : `supabase/seed_sources.sql` (231 sources, référentiel V2).
 
 Installer sur téléphone : ouvrir l'adresse GitHub Pages dans Safari (iPhone) ou Chrome (Android), puis « Ajouter à l'écran d'accueil ».
