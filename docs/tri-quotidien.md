@@ -16,6 +16,16 @@ Un glissement horizontal volontaire garde à droite ou passe à gauche, avec un 
 
 Les filtres pays, secteur et recherche sont repliables. La progression, les opportunités passées, le dernier geste à annuler et la fin de pile restent accessibles.
 
+## Une même fiche depuis chaque rubrique
+
+Depuis Synthèse, Appels d’offres, Actualités, Concurrents ou Sélection, le titre et le bouton **Ouvrir la carte** donnent accès à la fiche commune. Cliquer sur une zone libre de la carte permet la même ouverture ; les boutons et les liens conservent leur action propre. Les liens de source ouvrent le document externe, sans choisir l’opportunité.
+
+La fiche reprend le recto-verso de À trier, avec les mêmes informations et les actions Garder, Passer et Annuler. Elle reste ouverte après un choix, indique son état et permet de revenir à la rubrique d’origine. Une erreur d’enregistrement reste visible dans la fiche et ne valide pas le geste. Les actualités et mouvements de concurrents ne reçoivent pas d’échéance ou de type de mission fictifs.
+
+Toutes les vues relisent le même choix pour un même identifiant : Garder dans la synthèse apparaît dans la sélection et dans les autres listes ; l’offre ne revient plus dans À trier tant qu’elle est inchangée. Passer et Annuler utilisent le même état personnel. Cette cohérence entre rubriques concerne **le même navigateur**, sans synchronisation distante.
+
+Fermer la fiche, y compris avec Échap, préserve la rubrique, les filtres, le jour choisi dans la synthèse et la position de lecture ; le focus revient à l’élément d’ouverture. Le titre, le retournement et les actions restent utilisables au clavier. Le glissement utilise les mêmes gestes que la pile de tri. Le transfert au Go/No-Go conserve son parcours distinct et simulé.
+
 ## Persistance et limites
 
 - Le parcours public conserve les choix sous `veille-tri-v1:device`, profil « Cet appareil ». Les choix existants dans ce profil sont préservés.
@@ -38,7 +48,7 @@ Sans témoin antérieur, aucun changement historique n’est inventé. Les donn�
 
 ## Contrôles et publication
 
-Validation du 11 décembre 2026 : **41 tests réussis** — 17 métier, 12 démo et 12 parcours public POC. Les services sont isolés ; aucune RPC, lecture de la sélection partagée ou requête distante n’a été émise par ces essais. Contrôles à 320, 390 et 1 280 px, thème système sombre avec rendu clair, retournement au clavier, glissement tactile réel CDP, garder/passer/annuler/recharger, reprise des anciens choix et échec d’enregistrement. Le navigateur a également servi à vérifier le verso, Garder et la sélection sans code sur l’aperçu local.
+Validation de la carte commune le 11 décembre 2026 : **49 tests réussis** — 17 métier, 12 démo et 20 parcours publics, dont 8 nouveaux contrôles de la carte commune. Les services sont isolés, sans RPC ni lecture de la sélection partagée et sans requête distante. La validation couvre notamment la cohérence entre rubriques, la fiche ouverte depuis une liste, le recto-verso, les choix et leur annulation, la conservation du contexte, le clavier et le focus, les erreurs et le tactile. Contrôle complémentaire dans le navigateur sur ordinateur : Appels d’offres → fiche → verso → Garder → Annuler → fermeture et retour du focus. Les 41 tests du POC sans code précédent restent un résultat historique.
 
 Les scripts `tests/tri-core.cjs`, `tests/tri-browser.cjs` et `tests/tri-public.cjs` vérifient les gestes, la persistance, les erreurs, le recto-verso, les filtres, le tactile et l’absence d’écriture distante. Les profils et services sont isolés. Les résultats datés de cette version sont consignés dans la pull request ; les captures de contrôle restent dans `test-results/` et ne sont pas commitées.
 

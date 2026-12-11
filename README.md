@@ -8,6 +8,8 @@ Application de veille infrastructures Afrique : synthèse du jour, appels d’of
 
 L’interface reste claire, même si le téléphone utilise un thème sombre. Une carte compacte présente l’essentiel ; **Retourner la carte** affiche les informations détaillées et les sources. Glisser à droite pour garder, à gauche pour passer, ou utiliser les deux boutons. Les filtres pays, secteur et recherche sont repliables. Le dernier geste personnel peut être annulé ; les offres passées et la sélection restent accessibles après rechargement.
 
+Depuis **Synthèse**, **Appels d’offres**, **Actualités**, **Concurrents** ou **Sélection**, cliquer sur le titre ou sur **Ouvrir la carte** ouvre la même fiche recto-verso. Garder, Passer et Annuler y sont disponibles sans changer de rubrique. Les choix sont repris dans toutes les vues du même navigateur ; une offre traitée disparaît de la pile À trier tant qu’elle reste inchangée. Fermer la fiche ramène à la liste avec ses filtres, sa date de synthèse et sa position de lecture. Les liens de source restent des liens externes distincts.
+
 Le transfert au Go/No-Go reste séparé et **simulé** : aucune ligne SharePoint réelle n’est créée. Décision, affectation, tâches, préparation et suivi des offres restent dans SharePoint.
 
 ## Données et choix d’essai
