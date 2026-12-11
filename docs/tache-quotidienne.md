@@ -1,6 +1,6 @@
 # Tâche quotidienne : collecte et synthèse de la veille INFRA
 
-Ce texte est la consigne de la tâche planifiée Claude qui remplit chaque matin la base Supabase lue par l'app. Toute modification ici doit être recopiée dans la tâche planifiée (et inversement). Tâche actuelle : trig_019Bj52zFVeLHuQCUQScAbdC (recréée le 11/12/2026 avec la lecture Firecrawl).
+Ce texte est la consigne de la tâche planifiée Claude qui remplit chaque matin la base Supabase lue par l'app. Toute modification ici doit être recopiée dans la tâche planifiée (et inversement). Tâche actuelle : trig_01DXo57MdmbH1kkytTvMf7ic (recréée le 11/12/2026 avec Firecrawl et les alertes Globinfra ; l'ancienne trig_019Bj52zFVeLHuQCUQScAbdC est désactivée).
 
 ---
 
