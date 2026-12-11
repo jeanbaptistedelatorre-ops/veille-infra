@@ -1,11 +1,11 @@
 /* Tri quotidien intégré aux données, filtres et sélection de l'application.
  * Choix personnels : sur cet appareil, profil stable de cet appareil, sans identité vérifiée.
- * Sélection : S.sel / toggle_selection(p_on:true), jamais de suppression partagée.
+ * POC : aucun appel de sélection à Supabase, aucun code. Choix conservés sur ce navigateur.
  * Transfert : simulation explicite, distincte et sans requête SharePoint.
  */
 (() => {
  'use strict';
- const T={store:null,scope:null,actor:'Arnaud',mode:'pending',selectionMode:'mine',busy:false,message:'',error:false,focused:null};
+ const T={store:null,scope:null,actor:'Arnaud',mode:'pending',selectionMode:'mine',busy:false,message:'',error:false,focused:null,flipped:null};
  const actors=['Arnaud','Jean-Baptiste','Ihor','Thierry'];
  try{const saved=localStorage.getItem('veille-tri-demo-actor');if(actors.includes(saved))T.actor=saved}catch{}
  const choice=id=>T.cached?.choices[actor()]?.[id]||null;
@@ -27,7 +27,7 @@
  function goto(view){S.view=view;document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===view?'page':'false'));document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='v-'+view);render();window.scrollTo(0,0)}
  function beforeRender(){
   if(S.demo)pinDemo();
-  try{T.cached=store().read();if(S.demo)S.sel=new Map(Object.values(T.cached.selection).map(x=>[x.item_id,x]));}
+  try{T.cached=store().read();S.sel=S.demo?new Map(Object.values(T.cached.selection).map(x=>[x.item_id,x])):new Map(Object.entries(T.cached.choices[actor()]||{}).filter(([,c])=>c.action==='keep').map(([id,c])=>[Number(id),{item_id:Number(id),created_at:c.at}]));}
   catch(e){T.cached=null;status('Choix personnels indisponibles : '+e.message,true)}
  }
  let pinned=false;
@@ -44,7 +44,7 @@
  function star(i){
   if(i.id==null)return '';
   let kept=false;try{kept=choice(i.id)?.action==='keep'}catch{}
-  return `<button class="star" data-id="${esc(i.id)}" type="button" aria-pressed="${kept}" ${T.busy?'disabled':''} title="Garder dans mes choix et la sélection commune"><b>${kept?'★':'☆'}</b>${kept?'Gardé par vous':'Garder'}</button>`;
+  return `<button class="star" data-id="${esc(i.id)}" type="button" aria-pressed="${kept}" ${T.busy?'disabled':''} title="Garder pour cet essai sur cet appareil"><b>${kept?'★':'☆'}</b>${kept?'Gardé par vous':'Garder'}</button>`;
  }
  function footer(i){
   if(i.kind!=='ao')return '';
@@ -59,7 +59,15 @@
  function due(i){if(!i.deadline)return 'Date limite non renseignée';const n=daysTo(i.deadline);return `${fmt(i.deadline,{day:'numeric',month:'long',year:'numeric'})} · ${n<0?'date passée':n===0?'aujourd’hui':n+' jours restants'}`}
  function facts(i){return `<dl class="tri-facts">${[['Type de mission',i.mission_type||i.mission||'Non précisé'],['Date limite',due(i)],['Maître d’ouvrage',i.buyer||'Non renseigné'],['Bailleur',i.funder||'Non renseigné']].map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`}
  function sourceLink(i){return /^https?:\/\//i.test(i.url||'')?`<a href="${esc(safeUrl(i.url))}" target="_blank" rel="noopener noreferrer">Ouvrir la source ↗</a>`:`<span class="selby">${S.demo?'Scénario fictif · aucune source réelle':'Lien source non renseigné'}</span>`}
- function triCard(i){return `<article class="card tri-card" id="tri-card" data-item="${esc(i.id)}" aria-labelledby="tri-title"><div class="meta">${ctyTags(i.countries)}${i.stage?`<span class="tag st">${esc(i.stage)}</span>`:''}${S.sel.has(i.id)?'<span class="tag">Déjà dans la sélection de l’équipe</span>':''}</div><h3 id="tri-title" tabindex="-1">${esc(i.title)}</h3>${changed(i)}${facts(i)}<p class="tri-summary">${esc((i.summary||'Résumé non disponible.').length>330?(i.summary.slice(0,327)+'…'):i.summary||'Résumé non disponible.')}</p><div class="tri-interest"><strong>Intérêt possible pour INFRAS</strong><p>${esc(i.why||'Intérêt à qualifier : aucune analyse disponible.')}</p></div><div class="tri-foot"><button class="tri-link" data-detail="${esc(i.id)}" type="button">Voir le détail</button>${sourceLink(i)}</div></article>`}
+ const short=(value,n)=>{const text=value||'';return text.length>n?text.slice(0,n-1).trimEnd()+'…':text};
+ function triCard(i){
+  const back=T.flipped===i.id;
+  const meta=`<div class="meta tri-kicker">${ctyTags(i.countries)}${i.stage?`<span class="tag st">${esc(i.stage)}</span>`:''}${S.demo&&S.sel.has(i.id)?'<span class="tag">Sélection commune simulée</span>':''}</div>`;
+  const front=`<div class="tri-deadline">${esc(due(i))}</div><p class="tri-mission">${esc(i.mission_type||i.mission||'Mission à préciser')}</p><p class="tri-summary">${esc(short(i.summary||'Résumé non disponible.',180))}</p><div class="tri-interest"><strong>Pourquoi regarder cette offre</strong><p>${esc(short(i.why||'Intérêt à qualifier.',130))}</p></div>`;
+  const details=`${facts(i)}<p class="tri-summary">${esc(i.summary||'Résumé non disponible.')}</p><div class="tri-interest"><strong>Intérêt possible pour INFRAS</strong><p>${esc(i.why||'Intérêt à qualifier.')}</p></div><dl class="tri-facts"><div><dt>Référence</dt><dd>${esc(i.reference||'Non renseignée')}</dd></div><div><dt>Budget</dt><dd>${esc(i.budget||'Non renseigné')}</dd></div></dl><div class="tri-sources">${(i.links||[]).filter(l=>/^https?:\/\//i.test(l.u||'')).map(l=>`<p><a href="${esc(safeUrl(l.u))}" target="_blank" rel="noopener noreferrer">${esc(l.s||'Document source')}</a></p>`).join('')}</div>`;
+  return `<div class="tri-scene"><article class="card tri-card${back?' is-flipped':''}" id="tri-card" data-item="${esc(i.id)}" aria-labelledby="tri-title"><span class="tri-swipe-label" data-swipe="pass" aria-hidden="true">Passer</span><span class="tri-swipe-label" data-swipe="keep" aria-hidden="true">Garder</span><div class="tri-face ${back?'tri-back':'tri-front'}">${meta}<h3 id="tri-title" tabindex="-1">${esc(i.title)}</h3>${changed(i)}${back?details:front}<div class="tri-foot"><button class="tri-link tri-flip" data-flip="${esc(i.id)}" aria-pressed="${back}" aria-label="${back?'Retour à la carte':'Retourner la carte pour lire les détails'}" type="button">${back?'↶ Retour à la carte':'↻ Retourner la carte'}</button>${sourceLink(i)}</div></div></article></div>`;
+ }
+ function flip(id){if(T.busy)return;T.flipped=T.flipped===id?null:id;render();const c=$('#tri-card');c?.classList.add('tri-turn');c?.querySelector('[data-flip]')?.focus({preventScroll:true});}
  function personal(){if(!T.cached)store().read();return T.cached?.choices[actor()]||{}}
  function renderTri(){
   const offers=allItems().filter(i=>i.kind==='ao'&&pass(i));
@@ -69,17 +77,18 @@
   const i=queue[0],done=offers.length-queuePending.length;
   if(!T.cached)store().read();
   const undo=T.cached?.undo[actor()];
-  $('#v-tri').innerHTML=`<div class="tri-intro"><div class="tri-top"><h2 class="h2">${T.mode==='passed'?'Mes opportunités passées':'À trier'}</h2><button class="tri-link" data-undo type="button" ${!undo||T.busy?'disabled':''}>↶ Annuler le dernier geste</button></div><p class="sub">Un premier choix de veille. « Passer » n’est pas un NoGo.</p><div class="tri-tabs"><button data-tri-mode="pending" aria-pressed="${T.mode==='pending'}">À examiner · ${queuePending.length}</button><button data-tri-mode="passed" aria-pressed="${T.mode==='passed'}">Passées · ${passed.length}</button><button data-goto="sel">Ma sélection</button></div><div aria-live="polite">${done} sur ${offers.length} traitées pour ces filtres · ${queuePending.length} à examiner</div><progress class="tri-progress" max="${offers.length||1}" value="${done}" aria-label="Progression du tri"></progress></div>${T.mode==='passed'? (queue.length?queue.map(x=>`<div class="card">${ctyTags(x.countries)}<h3>${esc(x.title)}</h3>${changed(x)}<p class="selby">Passée le ${esc(new Date(choice(x.id).at).toLocaleDateString('fr-FR'))}</p><button class="btn" data-keep="${x.id}">Garder</button> <button class="tri-link" data-detail="${x.id}">Voir le détail</button>${S.sel.has(x.id)?'<p class="selby">Toujours dans la sélection de l’équipe.</p>':''}</div>`).join(''):'<div class="card tri-empty"><h3>Aucune opportunité passée</h3><p>Vos choix « Passer » seront retrouvés ici.</p></div>') : i?triCard(i)+`<div class="tri-actions"><button class="btn ghost" data-pass="${i.id}" ${T.busy?'disabled':''}>← Passer</button><button class="btn" data-keep="${i.id}" ${T.busy?'disabled':''}>Garder →</button></div><p class="tri-caption">Glissez à gauche pour passer, à droite pour garder. Les boutons font la même chose.</p>`:`<div class="card tri-empty"><h3>${offers.length?'Tout est trié pour ces filtres':'Aucune opportunité pour ces filtres'}</h3><p>${offers.length?'Vos choix sont enregistrés. Les cartes inchangées ne seront pas reproposées.':'Élargissez les pays, le secteur ou la recherche pour retrouver les autres offres.'}</p><button class="btn" data-goto="sel">Retrouver ma sélection</button> <button class="tri-link" data-clear-filters>Effacer les filtres</button></div>`}`;
+  $('#v-tri').innerHTML=`<div class="tri-intro"><div class="tri-top"><h2 class="h2">${T.mode==='passed'?'Mes opportunités passées':'À trier'}</h2><button class="tri-link" data-undo type="button" ${!undo||T.busy?'disabled':''}>↶ Annuler le dernier geste</button></div><p class="sub">Un premier choix de veille. « Passer » n’est pas un NoGo.</p><div class="tri-tabs"><button data-tri-mode="pending" aria-pressed="${T.mode==='pending'}">À examiner · ${queuePending.length}</button><button data-tri-mode="passed" aria-pressed="${T.mode==='passed'}">Passées · ${passed.length}</button><button data-goto="sel">Ma sélection</button></div><div aria-live="polite">${done} sur ${offers.length} traitées pour ces filtres · ${queuePending.length} à examiner</div><progress class="tri-progress" max="${offers.length||1}" value="${done}" aria-label="Progression du tri"></progress></div>${T.mode==='passed'? (queue.length?queue.map(x=>`<div class="card">${ctyTags(x.countries)}<h3>${esc(x.title)}</h3>${changed(x)}<p class="selby">Passée le ${esc(new Date(choice(x.id).at).toLocaleDateString('fr-FR'))}</p><button class="btn" data-keep="${x.id}">Garder</button> <button class="tri-link" data-detail="${x.id}">Voir le détail</button>${S.demo&&S.sel.has(x.id)?'<p class="selby">Toujours dans la sélection commune simulée.</p>':''}</div>`).join(''):'<div class="card tri-empty"><h3>Aucune opportunité passée</h3><p>Vos choix « Passer » seront retrouvés ici.</p></div>') : i?triCard(i)+`<div class="tri-actions"><button class="btn ghost" data-pass="${i.id}" ${T.busy?'disabled':''}>← Passer</button><button class="btn" data-keep="${i.id}" ${T.busy?'disabled':''}>Garder →</button></div><p class="tri-caption">Glissez à gauche pour passer, à droite pour garder. Les boutons font la même chose.</p>`:`<div class="card tri-empty"><h3>${offers.length?'Tout est trié pour ces filtres':'Aucune opportunité pour ces filtres'}</h3><p>${offers.length?'Vos choix sont enregistrés. Les cartes inchangées ne seront pas reproposées.':'Élargissez les pays, le secteur ou la recherche pour retrouver les autres offres.'}</p><button class="btn" data-goto="sel">Retrouver ma sélection</button> <button class="tri-link" data-clear-filters>Effacer les filtres</button></div>`}`;
  }
  function renderSelection(){
   const choices=personal(),all=allItems().filter(pass),mine=all.filter(i=>choices[i.id]?.action==='keep'),team=all.filter(i=>S.sel.has(i.id));
-  const shown=(T.selectionMode==='mine'?mine:team).sort((a,b)=>{const past=i=>i.deadline&&i.deadline<todayISO()?1:0;return past(a)-past(b)||(a.deadline||'9999').localeCompare(b.deadline||'9999')});
+  const shown=(!S.demo||T.selectionMode==='mine'?mine:team).sort((a,b)=>{const past=i=>i.deadline&&i.deadline<todayISO()?1:0;return past(a)-past(b)||(a.deadline||'9999').localeCompare(b.deadline||'9999')});
   const known=new Set(allItems().map(i=>String(i.id))),missing=Object.entries(choices).filter(([id,c])=>c.action==='keep'&&!known.has(id)).length;
-  $('#v-sel').innerHTML=`<h2 class="h2">Tableau de bord de présélection</h2><p class="sub">Les opportunités restent ici, quelle que soit leur date de découverte. La décision et le suivi des offres se poursuivent dans SharePoint.</p><div class="tri-tabs"><button data-selection-mode="mine" aria-pressed="${T.selectionMode==='mine'}">Mes offres gardées · ${mine.length}</button><button data-selection-mode="team" aria-pressed="${T.selectionMode==='team'}">Sélection de l’équipe · ${team.length}</button></div><p class="selby">${T.selectionMode==='mine'?'Mes choix sont conservés dans le profil de ce navigateur. Aucun compte personnel n’est authentifié.':S.demo?'Sélection commune simulée sur ce navigateur. Les rôles ne sont pas des utilisateurs connectés.':S.selectionAvailable?'Sélection commune relue depuis le service ; noms déclarés par l’équipe. Mes choix restent sur cet appareil.':'Dernière sélection chargée, non actualisée. Mes choix restent sur cet appareil.'}</p>${missing?`<p class="banner">${missing} offre(s) gardée(s) ne sont plus disponibles dans les données chargées. Vos choix sont conservés.</p>`:''}${shown.length?shown.map(i=>changed(i)+card(i)).join(''):'<div class="card tri-empty"><h3>Aucune offre gardée pour ces filtres</h3><button class="btn" data-goto="tri">Examiner les opportunités</button><button class="tri-link" data-clear-filters>Effacer les filtres</button></div>'}`;
+  $('#v-sel').innerHTML=`<h2 class="h2">Ma sélection d’essai</h2><p class="sub">${mine.length} offre(s) gardée(s) sur cet appareil. Rien n’est envoyé à l’équipe.</p>${S.demo?`<div class="tri-tabs"><button data-selection-mode="mine" aria-pressed="${T.selectionMode==='mine'}">Mes offres gardées · ${mine.length}</button><button data-selection-mode="team" aria-pressed="${T.selectionMode==='team'}">Sélection de l’équipe · ${team.length}</button></div><p class="selby">${T.selectionMode==='mine'?'Mes choix sont conservés dans ce navigateur.':'Sélection commune simulée sur ce navigateur. Les rôles ne sont pas des utilisateurs connectés.'}</p>`:''}${missing?`<p class="banner">${missing} offre(s) gardée(s) ne sont plus disponibles dans les données chargées. Vos choix sont conservés.</p>`:''}${shown.length?shown.map(i=>changed(i)+card(i)).join(''):'<div class="card tri-empty"><h3>Aucune offre gardée pour ces filtres</h3><button class="btn" data-goto="tri">Examiner les opportunités</button><button class="tri-link" data-clear-filters>Effacer les filtres</button></div>'}`;
+
  }
  function renderUI(){
   $('#tri-mode').hidden=false;
-  $('#tri-mode-text').textContent=S.demo?'Version locale · exemples fictifs · choix sur cet appareil. Aucune synchronisation entre utilisateurs.':'Choix personnels sur cet appareil, sans compte vérifié. Sélection de l’équipe par code commun ; noms déclarés. Transfert SharePoint simulé.';
+  $('#tri-mode-text').textContent=S.demo?'Essai · exemples fictifs · choix sur cet appareil.':'Essai libre · vos choix restent sur cet appareil.';
   $('#refresh').disabled=T.busy||S.loading;
   $('#tri-person-label').hidden=!S.demo;$('#tri-person').value=T.actor;$('#tri-person').disabled=T.busy;
   try{if(S.view==='tri')renderTri();if(S.view==='sel')renderSelection();}
@@ -88,37 +97,22 @@
  }
  async function decide(id,action){
   if(T.busy)return;const i=itemById(id);if(!i)return;
-  T.busy=true;render();let remoteSaved=false;
+  T.busy=true;
+  const current=$('#tri-card');
+  document.querySelectorAll('[data-keep],[data-pass],[data-undo],.star').forEach(b=>b.disabled=true);
+  $('#refresh').disabled=true;
   try{
-   const st=store();st.read();
-   if(!S.demo&&action==='keep'){
-    if(!sb)throw new Error('Service indisponible');
-    // Stockage vérifié avant toute RPC ; le prénom déclaré ne change pas le profil personnel.
-    const key='veille-tri-v1:'+T.scope;localStorage.setItem(key,JSON.stringify(st.read()));
-    if(!teamCode()&&!(await askCode())){status('Geste annulé : votre carte reste à examiner.');return}
-    let response=await sb.rpc('toggle_selection',{p_item:id,p_on:true,p_code:teamCode(),p_by:localStorage.getItem('veille-team-name')||null});
-    if(response.error&&(response.error.code==='28000'||/code.*(?:incorrect|invalide)/i.test(response.error.message||''))){
-     localStorage.removeItem('veille-team-code');
-     if(!(await askCode())){status('Geste annulé : votre carte reste à examiner.');return}
-     response=await sb.rpc('toggle_selection',{p_item:id,p_on:true,p_code:teamCode(),p_by:localStorage.getItem('veille-team-name')||null});
-    }
-    if(response.error)throw response.error;
-    if(response.data!==true)throw new Error('Ajout non confirmé');
-    remoteSaved=true;
-    // Invalider une ancienne actualisation : elle ne doit pas écraser la sélection relue.
-    const sequence=++loadSequence;S.loading=false;
-    const shared=await readSelection(S.items,sequence);
-    if(sequence!==loadSequence)throw new Error('Chargement remplacé');
-    if(!shared.sel.has(id))throw new Error('Ajout absent de la sélection relue');
-    const personalItems=await readPersonalItems(S.items,shared.extra,sequence);
-    if(sequence!==loadSequence)throw new Error('Chargement remplacé');
-    S.sel=shared.sel;S.extra=[...new Map([...shared.extra,...personalItems].map(x=>[x.id,x])).values()];S.selectionAvailable=true;saveCache();
+   store().decide(i,action);
+   status(action==='keep'?'Gardée pour cet essai sur cet appareil. Aucun transfert déclenché.':'Passée pour vous. Ce choix ne constitue pas un NoGo.');
+   if(current&&Number(current.dataset.item)===id&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    current.dataset.swipe=action;current.classList.add('is-leaving');
+    await new Promise(resolve=>setTimeout(resolve,180));
    }
-   st.decide(i,action);status(action==='keep'?'Gardée dans vos choix et dans la sélection de l’équipe. Aucun transfert déclenché.':'Passée pour vous. La sélection de l’équipe est conservée.');
-  }catch(e){status(remoteSaved?'L’ajout à la sélection commune a été effectué, mais votre choix personnel n’a pas pu être confirmé. Réessayez : l’ajout est sans doublon.':errorText(e),true)}
+   T.flipped=null;
+  }catch(e){status(errorText(e),true)}
   finally{T.busy=false;render();if(S.view==='tri'&&T.mode==='pending')$('#tri-title')?.focus({preventScroll:true})}
  }
- function undo(){if(T.busy)return;try{store().undo();status('Dernier choix personnel annulé. La sélection de l’équipe reste conservée, y compris vos ajouts.');render()}catch(e){status('Annulation non enregistrée. Votre choix précédent est conservé ; réessayez.',true)}}
+ function undo(){if(T.busy)return;try{store().undo();T.flipped=null;status(S.demo?'Dernier choix personnel annulé. La sélection commune simulée reste conservée.':'Dernier choix annulé. Votre sélection d’essai a été actualisée.');render()}catch(e){status('Annulation non enregistrée. Votre choix précédent est conservé ; réessayez.',true)}}
  function dialog(html,opener){T.focused=opener;$('#tri-dialog-body').innerHTML=html;if(!$('#tri-dialog').open)$('#tri-dialog').showModal();$('#tri-close').focus()}
  function detail(id,opener){const i=itemById(id);if(!i)return;dialog(`<h2>${esc(i.title)}</h2><p>${ctyTags(i.countries)} ${esc(i.stage||'')}</p>${facts(i)}<p>${esc(i.summary||'Résumé non disponible.')}</p><p class="why">${esc(i.why||'Intérêt à qualifier.')}</p><p>Référence : ${esc(i.reference||'Non renseignée')}</p><p>Budget : ${esc(i.budget||'Non renseigné')}</p>${changed(i)}<p>${sourceLink(i)}</p>${(i.links||[]).filter(l=>/^https?:\/\//i.test(l.u||'')).map(l=>`<p><a href="${esc(safeUrl(l.u))}" target="_blank" rel="noopener noreferrer">${esc(l.s||'Document source')}</a></p>`).join('')}`,opener)}
  function openTransfer(id,opener){const i=itemById(id);if(!i||!S.sel.has(id))return;let existing;try{existing=store().read().transfers[id]}catch(e){status(e.message,true);return}
@@ -146,7 +140,8 @@
   if(b.hasAttribute('data-keep'))decide(Number(b.dataset.keep),'keep');
   else if(b.hasAttribute('data-pass'))decide(Number(b.dataset.pass),'pass');
   else if(b.hasAttribute('data-undo'))undo();
-  else if(b.dataset.triMode){T.mode=b.dataset.triMode;render()}
+  else if(b.hasAttribute('data-flip'))flip(Number(b.dataset.flip));
+  else if(b.dataset.triMode){T.mode=b.dataset.triMode;T.flipped=null;render()}
   else if(b.dataset.selectionMode){T.selectionMode=b.dataset.selectionMode;render()}
   else if(b.dataset.goto)goto(b.dataset.goto);
   else if(b.hasAttribute('data-clear-filters')){S.cty.clear();S.sec='';S.q='';$('#q').value='';$('#sec').value='';chips();render()}
@@ -154,16 +149,32 @@
   else if(b.hasAttribute('data-transfer'))openTransfer(Number(b.dataset.transfer),b);
   else if(b.hasAttribute('data-confirm-transfer'))transfer(Number(b.dataset.confirmTransfer),b);
  });
- // Déplacement horizontal volontaire ; une lecture verticale, un lien ou une sélection de texte ne trie pas.
+ // Déplacement horizontal volontaire ; le défilement vertical et les liens restent libres.
  let gesture=null;
- document.addEventListener('pointerdown',e=>{const c=e.target.closest('#tri-card');if(!c||T.busy||e.isPrimary===false||e.button!==0||e.target.closest('button,a'))return;gesture={id:Number(c.dataset.item),pointer:e.pointerId,x:e.clientX,y:e.clientY,card:c};});
- document.addEventListener('pointermove',e=>{if(!gesture||e.pointerId!==gesture.pointer)return;const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;if(Math.abs(dy)>45&&Math.abs(dy)>Math.abs(dx)){gesture.card.style.transform='';gesture=null;return}if(Math.abs(dx)>20&&Math.abs(dx)>Math.abs(dy)*1.5)gesture.card.style.transform=`translateX(${Math.max(-100,Math.min(100,dx))}px) rotate(${dx/80}deg)`});
- document.addEventListener('pointerup',e=>{if(!gesture||e.pointerId!==gesture.pointer)return;const g=gesture;gesture=null;g.card.style.transform='';const dx=e.clientX-g.x,dy=e.clientY-g.y;if(g.card.isConnected&&Math.abs(dx)>90&&Math.abs(dx)>Math.abs(dy)*1.5&&!window.getSelection()?.toString())decide(g.id,dx>0?'keep':'pass')});
- document.addEventListener('pointercancel',()=>{if(gesture)gesture.card.style.transform='';gesture=null});
+ function resetGesture(){if(gesture){gesture.card.style.transform='';gesture.card.classList.remove('is-dragging');delete gesture.card.dataset.swipe;}gesture=null;}
+ document.addEventListener('pointerdown',e=>{const c=e.target.closest('#tri-card');if(!c||T.busy||e.isPrimary===false||e.button!==0||e.target.closest('button,a,input,select'))return;gesture={id:Number(c.dataset.item),pointer:e.pointerId,pointerType:e.pointerType,x:e.clientX,y:e.clientY,card:c};});
+ document.addEventListener('pointermove',e=>{
+  if(!gesture||e.pointerId!==gesture.pointer)return;
+  const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;
+  if(Math.abs(dy)>32&&Math.abs(dy)>Math.abs(dx)){resetGesture();return}
+  if(Math.abs(dx)>16&&Math.abs(dx)>Math.abs(dy)*1.5){
+   gesture.card.classList.add('is-dragging');gesture.card.dataset.swipe=dx>0?'keep':'pass';
+   gesture.card.style.transform=`translateX(${Math.max(-160,Math.min(160,dx))}px) rotate(${dx/35}deg)`;
+   try{if(!gesture.card.hasPointerCapture(e.pointerId))gesture.card.setPointerCapture(e.pointerId)}catch(error){if(error.name!=='NotFoundError')throw error}
+  }
+ });
+ document.addEventListener('pointerup',e=>{
+  if(!gesture||e.pointerId!==gesture.pointer)return;const g=gesture;
+  const dx=e.clientX-g.x,dy=e.clientY-g.y;
+  const commit=g.card.isConnected&&Math.abs(dx)>80&&Math.abs(dx)>Math.abs(dy)*1.5&&(g.pointerType==='touch'||!window.getSelection()?.toString());
+  resetGesture();try{if(g.card.hasPointerCapture(e.pointerId))g.card.releasePointerCapture(e.pointerId)}catch(error){if(error.name!=='NotFoundError')throw error}
+  if(commit)decide(g.id,dx>0?'keep':'pass');
+ });
+ document.addEventListener('pointercancel',resetGesture);
  window.addEventListener('storage',e=>{if(e.key==='veille-tri-v1:'+T.scope&&!T.busy)render()});
- // Remplace seulement l'action de présélection ; le parcours Auth reste inchangé.
+ // Tous les boutons de sélection utilisent le même stockage local, sans code.
  toggleSel=(id)=>decide(id,'keep');
  $('#refresh').onclick=()=>{if(!T.busy)load(true)};
- window.VeilleTriUI={beforeRender,render:renderUI,star,footer,readPersonalItems,isBusy:()=>T.busy};
- if(S.demo){note('');goto('tri');}else{render();if(sb&&!S.loading)load();}
+ window.VeilleTriUI={beforeRender,render:renderUI,star,footer,readPersonalItems,decide,isBusy:()=>T.busy};
+ if(S.demo)note('');goto('tri');if(!S.demo&&sb&&!S.loading)load();
 })();

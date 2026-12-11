@@ -1,16 +1,16 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#6B1A14">
+<meta name="theme-color" content="#FFFFFF">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Veille INFRA">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex,nofollow">
 <title>Veille INFRA</title>
 <meta name="description" content="Veille infrastructures Afrique du groupe INFRAS : synthèse du jour, appels d'offres, actualités et concurrents sur huit pays.">
@@ -19,11 +19,11 @@
 <style>
 /* Charte INFRAS v2.8 : Laterite #952822, Sable #F9D592, Brique #6B1A14, Argile #A8442D, Ocre #C49A3C,
    Dune #E8D2A8, Pierre Claire #F5F1EB, Mortier #746F6B, Bitume #2A2320. Barlow Condensed (titres, UI) + Source Sans 3 (texte). */
-:root{color-scheme:light dark;
+:root{color-scheme:light;
  --bg:light-dark(#F5F1EB,#1d1816);--card:light-dark(#ffffff,#2a2320);--ink:light-dark(#2A2320,#f5f1eb);--soft:light-dark(#746F6B,#bcb3ab);
  --line:light-dark(#E8D2A8,#463a33);--lat:light-dark(#952822,#e0806f);--brique:#6B1A14;--sable:#F9D592;--ocre:#C49A3C;--argile:#A8442D;
  --chip:light-dark(#ffffff,#2a2320);--chipon:light-dark(#952822,#c9564a);--ok:light-dark(#3f6b3a,#8fc188);--warn:light-dark(#A8442D,#f0a58c)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(72px + env(safe-area-inset-bottom))}
@@ -134,7 +134,7 @@ dialog.code input{width:100%;border:1px solid var(--line);background:var(--chip)
 
 <header class="top">
  <div class="wrap">
-  <img src="logo-light.svg" alt="Infras">
+  <img src="logo.svg" alt="Infras">
   <h1>Veille<small id="today">Infrastructures Afrique</small></h1>
   <span class="sp"></span>
   <button class="ic" id="refresh" type="button" hidden>Actualiser</button>
@@ -162,7 +162,7 @@ dialog.code input{width:100%;border:1px solid var(--line);background:var(--chip)
 </section>
 
 <div id="app" hidden>
- <div class="filters"><div class="wrap">
+ <details class="filters"><summary class="wrap">Filtres · pays, secteur, recherche</summary><div class="wrap">
   <div class="chips" id="cty" role="group" aria-label="Pays"></div>
   <div class="row2">
    <input id="q" type="search" placeholder="Rechercher (bailleur, projet, ville…)" aria-label="Rechercher">
@@ -172,12 +172,12 @@ dialog.code input{width:100%;border:1px solid var(--line);background:var(--chip)
     <option value="energie">Énergie</option><option value="urbain">Urbain et bâtiment</option><option value="ingenierie">Ingénierie, supervision</option>
    </select>
   </div>
- </div></div>
+ </div></details>
 
  <main class="wrap">
   <div id="note"></div>
-  <section class="view" id="v-tri" hidden></section>
-  <section class="view" id="v-syn"></section>
+  <section class="view" id="v-tri"></section>
+  <section class="view" id="v-syn" hidden></section>
   <section class="view" id="v-ao" hidden></section>
   <section class="view" id="v-actu" hidden></section>
   <section class="view" id="v-conc" hidden></section>
@@ -186,8 +186,8 @@ dialog.code input{width:100%;border:1px solid var(--line);background:var(--chip)
  </main>
 
  <nav class="tabs" aria-label="Rubriques">
-  <button data-v="tri"><span>↔</span>À trier</button>
-  <button data-v="syn" aria-current="page"><span>◉</span>Synthèse</button>
+  <button data-v="tri" aria-current="page"><span>↔</span>À trier</button>
+  <button data-v="syn"><span>◉</span>Synthèse</button>
   <button data-v="ao"><span>▤</span>Appels d'offres</button>
   <button data-v="actu"><span>✦</span>Actualités</button>
   <button data-v="conc"><span>⚑</span>Concurrents</button>
@@ -195,20 +195,6 @@ dialog.code input{width:100%;border:1px solid var(--line);background:var(--chip)
   <button data-v="src"><span>⌁</span>Sources</button>
  </nav>
 </div>
-
-<dialog class="code" id="dcode">
- <form id="f-team" method="dialog">
-  <h2>Garder dans la sélection</h2>
-  <p class="sub" style="margin:0">La sélection est partagée par l'équipe. Entre le code d'équipe une seule fois sur cet appareil : il reste enregistré ensuite.</p>
-  <label for="tcode">Code d'équipe</label>
-  <input id="tcode" autocomplete="off" autocapitalize="off" spellcheck="false" required>
-  <label for="tname">Ton prénom</label>
-  <input id="tname" autocomplete="given-name" placeholder="Arnaud">
-  <button class="btn" type="submit" value="ok">Valider</button>
-  <button class="btn ghost" type="button" id="tcancel">Annuler</button>
-  <p class="msg" id="tmsg" role="status"></p>
- </form>
-</dialog>
 
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -222,7 +208,7 @@ const todayISO=()=>new Date().toLocaleDateString("sv-SE",{timeZone:"Africa/Abidj
 const fmt=(d,o={day:"numeric",month:"short"})=>d?new Date(d+"T12:00:00Z").toLocaleDateString("fr-FR",o):"";
 const daysTo=d=>Math.round((Date.parse(d+"T12:00:00Z")-Date.parse(todayISO()+"T12:00:00Z"))/864e5);
 
-const S={view:"syn",cty:new Set(),q:"",sec:"",day:null,items:[],digests:[],sources:[],sel:new Map(),extra:[],demo:false,loading:false,selectionAvailable:false};
+const S={view:"tri",cty:new Set(),q:"",sec:"",day:null,items:[],digests:[],sources:[],sel:new Map(),extra:[],demo:false,loading:false,selectionAvailable:false};
 const cfg=window.VEILLE_CONFIG||{};
 const sb=(cfg.url&&cfg.key&&window.supabase)?window.supabase.createClient(cfg.url,cfg.key,{auth:{persistSession:true,autoRefreshToken:true}}):null;
 
@@ -261,22 +247,12 @@ async function readAll(query,sequence=loadSequence){
   if((result.data||[]).length<500)return rows;
  }
 }
-async function readSelection(items,sequence=loadSequence){
- const rows=await readAll(()=>sb.from("selection").select("item_id,by_name,created_at").order("item_id"),sequence);
- const known=new Set(items.map(i=>i.id)),missing=rows.map(row=>row.item_id).filter(id=>!known.has(id)),extra=[];
- for(let n=0;n<missing.length;n+=100){
-  if(sequence!==loadSequence)throw new Error("Chargement remplacé");
-  const result=await sb.from("items").select("*").in("id",missing.slice(n,n+100));
-  if(result.error)throw result.error;extra.push(...(result.data||[]));
- }
- return {sel:new Map(rows.map(row=>[row.item_id,row])),extra,selectionAvailable:true};
-}
 function cachedData(){
  try{
   const cache=JSON.parse(localStorage.getItem(CACHE_KEY)||"null");
   if(!cache||cache.demo||!Array.isArray(cache.items)||!Array.isArray(cache.sel))return null;
   // Ne jamais réinjecter les identifiants fictifs du mode démo dans la lecture réelle.
-  return {items:cache.items.filter(i=>i&&i.id>0),digests:Array.isArray(cache.digests)?cache.digests:[],sources:Array.isArray(cache.sources)?cache.sources:[],extra:(cache.extra||[]).filter(i=>i&&i.id>0),sel:new Map(cache.sel.filter(([id])=>id>0))};
+  return {items:cache.items.filter(i=>i&&i.id>0),digests:Array.isArray(cache.digests)?cache.digests:[],sources:Array.isArray(cache.sources)?cache.sources:[],extra:(cache.extra||[]).filter(i=>i&&i.id>0),sel:new Map()};
  }catch{return null}
 }
 function saveCache(){
@@ -299,16 +275,10 @@ async function load(force){
   ]);
   if(digests.error)throw digests.error;
   if(sequence!==loadSequence)return;
-  let selection={sel:S.sel,extra:S.extra||[],selectionAvailable:false},selectionError=false;
-  try{selection=await readSelection(items,sequence)}catch{selectionError=true}
+  const extra=window.VeilleTriUI?await window.VeilleTriUI.readPersonalItems(items,[],sequence):[];
   if(sequence!==loadSequence)return;
-  if(window.VeilleTriUI){
-   const personal=await window.VeilleTriUI.readPersonalItems(items,selection.extra,sequence);
-   selection.extra=[...new Map([...selection.extra,...personal].map(i=>[i.id,i])).values()];
-  }
-  if(sequence!==loadSequence)return;
-  S.items=items;S.digests=digests.data||[];S.sources=sources;Object.assign(S,selection);
-  note(selectionError?"Sélection de l'équipe indisponible : dernière sélection chargée, si disponible. Vos choix personnels restent sur cet appareil.":!items.length&&!S.digests.length?"Aucune veille disponible pour le moment.":"");
+  S.items=items;S.digests=digests.data||[];S.sources=sources;S.extra=extra;
+  note(!items.length&&!S.digests.length?"Aucune veille disponible pour le moment.":"");
   saveCache();render();
  }catch(e){
   if(sequence!==loadSequence)return;
@@ -316,49 +286,8 @@ async function load(force){
  }finally{if(sequence===loadSequence){S.loading=false;$("#refresh").disabled=Boolean(window.VeilleTriUI?.isBusy())}}
 }
 
-/* ---------- Sélection commune : code d'équipe existant, nom déclaré ---------- */
-const teamCode=()=>localStorage.getItem("veille-team-code")||"";
-function askCode(){
- return new Promise(resolve=>{
-  const d=$("#dcode"),m=$("#tmsg"),form=$("#f-team"),button=form.querySelector("button[type=submit]");
-  let settled=false,pending=false;
-  const finish=value=>{if(settled)return;settled=true;d.oncancel=null;d.onclose=null;if(d.open)d.close();resolve(value)};
-  m.textContent="";m.className="msg";
-  try{$("#tname").value=localStorage.getItem("veille-team-name")||""}catch{$("#tname").value=""}
-  $("#tcode").value="";if(button)button.disabled=false;
-  $("#tcancel").onclick=()=>finish(false);
-  d.oncancel=e=>{e.preventDefault();finish(false)};
-  d.onclose=()=>finish(false);
-  form.onsubmit=async e=>{
-   e.preventDefault();if(pending||settled)return;pending=true;if(button)button.disabled=true;
-   m.textContent="Vérification…";m.className="msg";
-   try{
-    if(!sb)throw new Error("Service indisponible");
-    const c=$("#tcode").value.trim(),result=await sb.rpc("check_team_code",{p_code:c});
-    if(settled)return;
-    if(result.error)throw result.error;
-    if(result.data!==true){m.className="msg err";m.textContent="Code incorrect.";return}
-    localStorage.setItem("veille-team-code",c);localStorage.setItem("veille-team-name",$("#tname").value.trim());finish(true);
-   }catch{if(!settled){m.className="msg err";m.textContent="Vérification ou enregistrement impossible. Vérifiez la connexion et le stockage, puis réessayez."}}
-   finally{pending=false;if(button)button.disabled=false}
-  };
-  d.showModal();$("#tcode").focus();
- });
-}
-async function toggleSel(id,btn){
- const on=true;
- if(S.demo){on?S.sel.set(id,{item_id:id,by_name:"Démo",created_at:new Date().toISOString()}):S.sel.delete(id);render();return}
- if(!teamCode()&&!(await askCode()))return;
- btn.disabled=true;
- const {error}=await sb.rpc("toggle_selection",{p_item:id,p_on:on,p_code:teamCode(),p_by:localStorage.getItem("veille-team-name")||null});
- btn.disabled=false;
- if(error){
-  if(/code/i.test(error.message)){localStorage.removeItem("veille-team-code");if(await askCode())return toggleSel(id,btn)}
-  else note("Sélection non enregistrée : "+esc(error.message));
-  return}
- on?S.sel.set(id,{item_id:id,by_name:localStorage.getItem("veille-team-name")||null,created_at:new Date().toISOString()}):S.sel.delete(id);
- saveCache();render();
-}
+/* ---------- POC : choix locaux, aucune écriture dans la base ---------- */
+function toggleSel(id){window.VeilleTriUI?.decide(id,"keep")}
 $("main").addEventListener("click",e=>{const b=e.target.closest(".star");if(b)toggleSel(Number(b.dataset.id),b)});
 const starBtn=i=>window.VeilleTriUI?window.VeilleTriUI.star(i):i.id==null?"":`<button class="star" type="button" data-id="${esc(i.id)}" aria-pressed="${S.sel.has(i.id)}" title="${S.sel.has(i.id)?"Déjà dans la sélection":"Garder dans la sélection"}"><b>${S.sel.has(i.id)?"★":"☆"}</b>${S.sel.has(i.id)?"Gardé":"Garder"}</button>`;
 
@@ -398,7 +327,7 @@ function card(i){
   ${dueTxt?`<div class="due ${due!=null&&due>=0&&due<=10?"soon":""}">${dueTxt}</div>`:""}
   ${i.summary?`<p>${esc(i.summary)}</p>`:""}
   ${i.why?`<p class="why">${esc(i.why)}</p>`:""}
-  ${S.sel.has(i.id)?`<div class="selby">★ Gardé${S.sel.get(i.id).by_name?" par "+esc(S.sel.get(i.id).by_name):""} le ${esc(new Date(S.sel.get(i.id).created_at).toLocaleDateString("fr-FR",{day:"numeric",month:"short"}))}</div>`:""}
+  ${S.sel.has(i.id)?`<div class="selby">★ Gardé${S.demo&&S.sel.get(i.id).by_name?" par "+esc(S.sel.get(i.id).by_name):" pour cet essai"} le ${esc(new Date(S.sel.get(i.id).created_at).toLocaleDateString("fr-FR",{day:"numeric",month:"short"}))}</div>`:""}
   <div class="meta">${[i.funder&&"Bailleur : "+esc(i.funder),i.buyer&&"Maître d'ouvrage : "+esc(i.buyer),i.budget&&"Budget : "+esc(i.budget),i.reference&&"Réf. "+esc(i.reference)].filter(Boolean).join(" · ")}</div>
   <div class="meta links">Source : <a href="${esc(safeUrl(i.url))}" target="_blank" rel="noopener">${esc(i.source)}</a>${links?" · "+links:""}</div>
  ${window.VeilleTriUI?window.VeilleTriUI.footer(i):""}
@@ -426,7 +355,7 @@ function render(){
  if(S.view==="sel"&&!window.VeilleTriUI){
   const seen=new Set(),all=[...S.items,...(S.extra||[])].filter(i=>S.sel.has(i.id)&&!seen.has(i.id)&&seen.add(i.id)).filter(pass);
   const t=todayISO(),open=all.filter(i=>!i.deadline||i.deadline>=t).sort((a,b)=>(a.deadline||"9999").localeCompare(b.deadline||"9999")),past=all.filter(i=>i.deadline&&i.deadline<t);
-  $("#v-sel").innerHTML=`<h2 class="h2">Sélection</h2><p class="sub">Les éléments gardés par l'équipe avec l'étoile « Garder », pour préparer une offre ou suivre un projet. Triés par date limite de remise.</p>`+
+  $("#v-sel").innerHTML=`<h2 class="h2">Sélection</h2><p class="sub">Les éléments gardés pour cet essai sur cet appareil. Triés par date limite de remise.</p>`+
    list(open,S.sel.size?"Aucun élément sélectionné pour ces filtres.":"Rien de sélectionné pour l'instant. Touche « ☆ Garder » sur un appel d'offres ou une actualité pour l'ajouter ici.")+
    (past.length?`<h2 class="h2" style="font-size:22px;margin-top:22px">Date limite passée</h2>`+past.map(card).join(""):"");
  }

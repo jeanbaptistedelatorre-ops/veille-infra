@@ -2,11 +2,19 @@
 
 Application de veille infrastructures Afrique : synthèse du jour, appels d’offres et AMI, actualités et concurrents sur huit pays.
 
-## Tri quotidien
+## Essayer le POC
 
-Une carte à la fois, avec filtres pays/secteur/recherche, détail et source : **Garder** ajoute à la présélection ; **Passer** écarte uniquement pour ce navigateur. Le geste tactile complète les boutons. Le dernier choix personnel peut être annulé et les offres passées restent consultables.
+[Ouvrir Veille INFRA](https://jeanbaptistedelatorre-ops.github.io/veille-infra/). La vue **À trier** permet de garder ou passer les offres sans compte ni code d’équipe. Les offres affichées proviennent de la veille réelle ; les gestes sont des essais enregistrés seulement sur ce navigateur, sans sélection partagée ni décision commerciale.
 
-Le tableau de présélection distingue les choix de cet appareil et la sélection commune. Une carte déjà traitée n’est reproposée que si une donnée importante a changé depuis sa lecture. Le transfert au Go/No-Go reste séparé et **simulé** : aucune ligne SharePoint réelle n’est créée. Décision, affectation, tâches et suivi des offres restent dans SharePoint.
+L’interface reste claire, même si le téléphone utilise un thème sombre. Une carte compacte présente l’essentiel ; **Retourner la carte** affiche les informations détaillées et les sources. Glisser à droite pour garder, à gauche pour passer, ou utiliser les deux boutons. Les filtres pays, secteur et recherche sont repliables. Le dernier geste personnel peut être annulé ; les offres passées et la sélection restent accessibles après rechargement.
+
+Le transfert au Go/No-Go reste séparé et **simulé** : aucune ligne SharePoint réelle n’est créée. Décision, affectation, tâches, préparation et suivi des offres restent dans SharePoint.
+
+## Données et choix d’essai
+
+Le site lit les données de veille dans Supabase. **Garder et Passer n’appellent aucune RPC et n’écrivent aucune donnée distante.** Le POC ne lit pas la sélection partagée et ne dépend ni de sa table ni d’un code d’équipe. Les choix personnels existants du profil de cet appareil sont conservés. Ils ne sont pas synchronisés entre appareils ou utilisateurs ; effacer les données du site les efface.
+
+`?demo` conserve des exemples fictifs et des rôles simulés pour les contrôles isolés. Ce mode utilise un stockage distinct du parcours public. La proposition de sélection par code de la PR #6 demeure dans l’historique et les fichiers SQL ; elle n’est pas activée par le POC. Les travaux d’authentification/RLS reportés restent séparés.
 
 ## Essayer sans services distants
 
@@ -14,15 +22,7 @@ Le tableau de présélection distingue les choix de cet appareil et la sélectio
 python3 preview-local.py 8768 --open
 ```
 
-Ouvrir http://127.0.0.1:8768/?demo et conserver le terminal ouvert. Sur macOS, `Ouvrir-Tri-Local.command` effectue ce lancement. Les exemples sont fictifs, les rôles sont simulés et les choix restent sur ce navigateur. Le serveur écoute uniquement sur le poste, retire les appels distants et utilise les polices locales. `Ctrl+C` l’arrête.
-
-## Données et accès de cette branche
-
-Cette évolution s’appuie sur la proposition de sélection de la PR #6 : lecture publique existante, ajout collectif protégé par code d’équipe. Le prénom associé au code est déclaratif. Les choix personnels sont ceux de **cet appareil**, pas ceux d’une identité authentifiée ni synchronisée entre appareils.
-
-Les contrats de base sont dans `supabase/schema.sql` et `supabase/2026-12-11_selection.sql`, hérités de la PR #6 et inchangés ici. Le dépôt de ce code n’applique aucune migration et ne configure pas le code d’équipe. Une sélection distante indisponible est signalée ; Garder n’est confirmé qu’après ajout et relecture réussis.
-
-Les propositions locales d’authentification et de RLS reportées ne font pas partie de cette branche. Les procédures de collecte (`docs/tache-quotidienne.md`, `docs/tache-rotation.md`) sont conservées.
+Ouvrir http://127.0.0.1:8768/?demo et conserver le terminal ouvert. Sur macOS, `Ouvrir-Tri-Local.command` lance cet aperçu. Le serveur écoute uniquement sur le poste, retire les appels distants et utilise les polices locales. `Ctrl+C` l’arrête.
 
 ## Vérifier
 
