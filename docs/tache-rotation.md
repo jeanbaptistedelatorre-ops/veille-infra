@@ -1,6 +1,6 @@
 # Tâche de rotation : lecture hebdomadaire des autres sources
 
-Ce texte est la consigne de la tâche planifiée « Veille INFRA — rotation de l'après-midi » (du lundi au samedi, 13 h 23 heure d'Abidjan). Toute modification ici doit être recopiée dans la tâche planifiée (et inversement).
+Ce texte est la consigne de la tâche planifiée « Veille INFRA — rotation de l'après-midi » (du lundi au samedi, 13 h 23 heure d'Abidjan). Toute modification ici doit être recopiée dans la tâche planifiée (et inversement). Tâche actuelle : trig_01Vt2i54f5EtXHecjhYbEaQt (recréée le 11/12/2026 avec la lecture Firecrawl).
 
 Organisation des sources (colonne `wave` de `public.sources`) :
 - 1 et 2 : lues chaque matin par la tâche quotidienne (`docs/tache-quotidienne.md`) ;
