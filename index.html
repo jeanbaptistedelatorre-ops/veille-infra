@@ -103,6 +103,7 @@ table.src th{font:600 14px "Barlow Condensed",sans-serif;text-transform:uppercas
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
 nav.tabs button{flex:1;max-width:180px;background:none;border:0;padding:8px 4px 10px;min-height:60px;font:600 15px "Barlow Condensed",sans-serif;letter-spacing:.3px;color:var(--soft);border-top:3px solid transparent}
 nav.tabs button span{display:block;font-size:20px;line-height:1.1}
+@media (max-width:480px){nav.tabs button{font-size:12.5px;letter-spacing:-.1px;padding-inline:1px}}
 nav.tabs button[aria-current=page]{color:var(--lat);border-top-color:var(--lat)}
 
 /* Connexion */
@@ -115,6 +116,16 @@ nav.tabs button[aria-current=page]{color:var(--lat);border-top-color:var(--lat)}
 .btn.ghost{background:none;color:var(--lat);border:1px solid var(--line)}
 .msg{margin-top:12px;color:var(--soft);font-size:15px}
 .msg.err{color:var(--warn)}
+.star{flex:none;margin-left:auto;background:none;border:1px solid var(--line);border-radius:999px;min-height:36px;min-width:36px;padding:0 10px;font:600 15px "Barlow Condensed",sans-serif;color:var(--soft);display:inline-flex;align-items:center;gap:4px}
+.star b{font-size:20px;line-height:1}
+.star[aria-pressed=true]{background:var(--sable);border-color:var(--ocre);color:var(--brique)}
+.star:disabled{opacity:.5}
+.selby{font-size:14px;color:var(--soft)}
+dialog.code{border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);max-width:400px;width:calc(100% - 32px);padding:20px}
+dialog.code::backdrop{background:#2A232099}
+dialog.code h2{font:700 24px "Barlow Condensed",sans-serif;margin:0 0 6px}
+dialog.code label{display:block;font-weight:600;margin:12px 0 4px}
+dialog.code input{width:100%;border:1px solid var(--line);background:var(--chip);border-radius:8px;min-height:44px;padding:0 12px;font-size:17px}
 .banner{background:light-dark(#F9D59288,#F9D59222);border:1px solid var(--ocre);border-radius:10px;padding:8px 12px;margin-bottom:12px;font-size:14px}
 </style>
 </head>
@@ -168,6 +179,7 @@ nav.tabs button[aria-current=page]{color:var(--lat);border-top-color:var(--lat)}
   <section class="view" id="v-ao" hidden></section>
   <section class="view" id="v-actu" hidden></section>
   <section class="view" id="v-conc" hidden></section>
+  <section class="view" id="v-sel" hidden></section>
   <section class="view" id="v-src" hidden></section>
  </main>
 
@@ -176,9 +188,24 @@ nav.tabs button[aria-current=page]{color:var(--lat);border-top-color:var(--lat)}
   <button data-v="ao"><span>▤</span>Appels d'offres</button>
   <button data-v="actu"><span>✦</span>Actualités</button>
   <button data-v="conc"><span>⚑</span>Concurrents</button>
+  <button data-v="sel"><span>★</span>Sélection</button>
   <button data-v="src"><span>⌁</span>Sources</button>
  </nav>
 </div>
+
+<dialog class="code" id="dcode">
+ <form id="f-team" method="dialog">
+  <h2>Garder dans la sélection</h2>
+  <p class="sub" style="margin:0">La sélection est partagée par l'équipe. Entre le code d'équipe une seule fois sur cet appareil : il reste enregistré ensuite.</p>
+  <label for="tcode">Code d'équipe</label>
+  <input id="tcode" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+  <label for="tname">Ton prénom</label>
+  <input id="tname" autocomplete="given-name" placeholder="Arnaud">
+  <button class="btn" type="submit" value="ok">Valider</button>
+  <button class="btn ghost" type="button" id="tcancel">Annuler</button>
+  <p class="msg" id="tmsg" role="status"></p>
+ </form>
+</dialog>
 
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -192,7 +219,7 @@ const todayISO=()=>new Date().toLocaleDateString("sv-SE",{timeZone:"Africa/Abidj
 const fmt=(d,o={day:"numeric",month:"short"})=>d?new Date(d+"T12:00:00Z").toLocaleDateString("fr-FR",o):"";
 const daysTo=d=>Math.round((Date.parse(d+"T12:00:00Z")-Date.parse(todayISO()+"T12:00:00Z"))/864e5);
 
-const S={view:"syn",cty:new Set(),q:"",sec:"",day:null,items:[],digests:[],sources:[],demo:false};
+const S={view:"syn",cty:new Set(),q:"",sec:"",day:null,items:[],digests:[],sources:[],sel:new Map(),demo:false};
 const cfg=window.VEILLE_CONFIG||{};
 const sb=(cfg.url&&cfg.key&&window.supabase)?window.supabase.createClient(cfg.url,cfg.key,{auth:{persistSession:true,autoRefreshToken:true}}):null;
 
@@ -221,8 +248,9 @@ $("#refresh").onclick=()=>load(true);
 /* ---------- Données ---------- */
 async function load(force){
  if(S.demo){S.items=DEMO.items;S.digests=DEMO.digests;S.sources=DEMO.sources;render();return}
+ loadSel();
  const cache=JSON.parse(localStorage.getItem("veille-cache")||"null");
- if(cache&&!force){Object.assign(S,cache);render()}
+ if(cache&&!force){Object.assign(S,cache);S.sel=new Map(cache.sel||[]);render()}
  try{
   const since=new Date(Date.now()-45*864e5).toISOString().slice(0,10);
   const [it,dg,so]=await Promise.all([
@@ -236,10 +264,54 @@ async function load(force){
   if(!S.items.length&&!S.digests.length){
    note("La première veille arrive demain matin, vers 6 h 15 (heure de Paris).");
   }
-  localStorage.setItem("veille-cache",JSON.stringify({items:S.items,digests:S.digests,sources:S.sources}));
+  saveCache();
   render();
  }catch(e){note(cache?"Hors connexion : affichage de la dernière veille chargée.":"Chargement impossible : "+esc(e.message||e))}
 }
+function saveCache(){localStorage.setItem("veille-cache",JSON.stringify({items:S.items,digests:S.digests,sources:S.sources,sel:[...S.sel],extra:S.extra||[]}))}
+
+/* ---------- Sélection (étoile « garder », partagée par l'équipe) ---------- */
+async function loadSel(){
+ try{
+  const r=await sb.from("selection").select("item_id,by_name,created_at");
+  if(r.error)return; // table pas encore créée : l'app reste en lecture seule
+  S.sel=new Map(r.data.map(x=>[x.item_id,x]));
+  const known=new Set(S.items.map(i=>i.id)),miss=[...S.sel.keys()].filter(id=>!known.has(id));
+  S.extra=[];
+  if(miss.length){const x=await sb.from("items").select("*").in("id",miss);if(!x.error)S.extra=x.data}
+  saveCache();render();
+ }catch(e){}
+}
+const teamCode=()=>localStorage.getItem("veille-team-code")||"";
+function askCode(){
+ return new Promise(res=>{const d=$("#dcode"),m=$("#tmsg");m.textContent="";m.className="msg";
+  $("#tname").value=localStorage.getItem("veille-team-name")||"";$("#tcode").value="";
+  $("#tcancel").onclick=()=>{d.close();res(false)};
+  $("#f-team").onsubmit=async e=>{e.preventDefault();const c=$("#tcode").value.trim();
+   m.textContent="Vérification…";
+   const {data,error}=await sb.rpc("check_team_code",{p_code:c});
+   if(error||!data){m.className="msg err";m.textContent=error?"Vérification impossible : "+error.message:"Code incorrect.";return}
+   localStorage.setItem("veille-team-code",c);localStorage.setItem("veille-team-name",$("#tname").value.trim());
+   d.close();res(true)};
+  d.showModal();$("#tcode").focus()});
+}
+async function toggleSel(id,btn){
+ const on=!S.sel.has(id);
+ if(S.demo){on?S.sel.set(id,{item_id:id,by_name:"Démo",created_at:new Date().toISOString()}):S.sel.delete(id);render();return}
+ if(!teamCode()&&!(await askCode()))return;
+ btn.disabled=true;
+ const {error}=await sb.rpc("toggle_selection",{p_item:id,p_on:on,p_code:teamCode(),p_by:localStorage.getItem("veille-team-name")||null});
+ btn.disabled=false;
+ if(error){
+  if(/code/i.test(error.message)){localStorage.removeItem("veille-team-code");if(await askCode())return toggleSel(id,btn)}
+  else note("Sélection non enregistrée : "+esc(error.message));
+  return}
+ on?S.sel.set(id,{item_id:id,by_name:localStorage.getItem("veille-team-name")||null,created_at:new Date().toISOString()}):S.sel.delete(id);
+ saveCache();render();
+}
+$("main").addEventListener("click",e=>{const b=e.target.closest(".star");if(b)toggleSel(Number(b.dataset.id),b)});
+const starBtn=i=>i.id==null?"":`<button class="star" type="button" data-id="${esc(i.id)}" aria-pressed="${S.sel.has(i.id)}" title="${S.sel.has(i.id)?"Retirer de la sélection":"Garder dans la sélection"}"><b>${S.sel.has(i.id)?"★":"☆"}</b>${S.sel.has(i.id)?"Gardé":"Garder"}</button>`;
+
 function note(t){$("#note").innerHTML=t?`<div class="banner">${t}</div>`:""}
 
 /* ---------- Filtres ---------- */
@@ -271,11 +343,12 @@ function card(i){
  const links=(i.links||[]).filter(l=>l&&l.u).map(l=>`<a href="${esc(safeUrl(l.u))}" target="_blank" rel="noopener">${esc(l.s||"lien")}</a>`).join(" · ");
  const ctx=i.kind==="contexte";
  return `<article class="card${ctx?" ctx":""}">
-  <div class="meta">${ctx?`<span class="ctxlab">⚑ Contexte pays</span>`:""}${i.stage?`<span class="tag st">${esc(i.stage)}</span>`:""}${ctyTags(i.countries)}${score(i.score)}<span>${esc(fmt(i.published_at||i.d))}</span></div>
+  <div class="meta">${ctx?`<span class="ctxlab">⚑ Contexte pays</span>`:""}${i.stage?`<span class="tag st">${esc(i.stage)}</span>`:""}${ctyTags(i.countries)}${score(i.score)}<span>${esc(fmt(i.published_at||i.d))}</span>${ctx?"":starBtn(i)}</div>
   <h3><a href="${esc(safeUrl(i.url))}" target="_blank" rel="noopener">${esc(i.title)}</a></h3>
   ${dueTxt?`<div class="due ${due!=null&&due>=0&&due<=10?"soon":""}">${dueTxt}</div>`:""}
   ${i.summary?`<p>${esc(i.summary)}</p>`:""}
   ${i.why?`<p class="why">${esc(i.why)}</p>`:""}
+  ${S.sel.has(i.id)?`<div class="selby">★ Gardé${S.sel.get(i.id).by_name?" par "+esc(S.sel.get(i.id).by_name):""} le ${esc(new Date(S.sel.get(i.id).created_at).toLocaleDateString("fr-FR",{day:"numeric",month:"short"}))}</div>`:""}
   <div class="meta">${[i.funder&&"Bailleur : "+esc(i.funder),i.buyer&&"Maître d'ouvrage : "+esc(i.buyer),i.budget&&"Budget : "+esc(i.budget),i.reference&&"Réf. "+esc(i.reference)].filter(Boolean).join(" · ")}</div>
   <div class="meta links">Source : <a href="${esc(safeUrl(i.url))}" target="_blank" rel="noopener">${esc(i.source)}</a>${links?" · "+links:""}</div>
  </article>`;
@@ -298,6 +371,13 @@ function render(){
    `<h2 class="h2">Actualités</h2><p class="sub">Projets, financements, nominations et attributions, les plus récents d'abord.</p>`+list(a,"Aucune actualité pour ces filtres.")}
  if(S.view==="conc"){const a=it.filter(i=>i.kind==="concurrent").sort((a,b)=>b.d.localeCompare(a.d));
   $("#v-conc").innerHTML=`<h2 class="h2">Concurrents et partenaires</h2><p class="sub">Contrats gagnés, implantations et mouvements des bureaux d'ingénierie et entreprises.</p>`+list(a,"Rien de nouveau pour ces filtres.")}
+ if(S.view==="sel"){
+  const seen=new Set(),all=[...S.items,...(S.extra||[])].filter(i=>S.sel.has(i.id)&&!seen.has(i.id)&&seen.add(i.id)).filter(pass);
+  const t=todayISO(),open=all.filter(i=>!i.deadline||i.deadline>=t).sort((a,b)=>(a.deadline||"9999").localeCompare(b.deadline||"9999")),past=all.filter(i=>i.deadline&&i.deadline<t);
+  $("#v-sel").innerHTML=`<h2 class="h2">Sélection</h2><p class="sub">Les éléments gardés par l'équipe avec l'étoile « Garder », pour préparer une offre ou suivre un projet. Triés par date limite de remise.</p>`+
+   list(open,S.sel.size?"Aucun élément sélectionné pour ces filtres.":"Rien de sélectionné pour l'instant. Touche « ☆ Garder » sur un appel d'offres ou une actualité pour l'ajouter ici.")+
+   (past.length?`<h2 class="h2" style="font-size:22px;margin-top:22px">Date limite passée</h2>`+past.map(card).join(""):"");
+ }
  if(S.view==="src")renderSrc();
 }
 
@@ -350,11 +430,11 @@ async function start(){
 /* Exemples fictifs pour le mode démonstration (?demo) uniquement */
 const DEMO=(()=>{const t=todayISO(),add=n=>new Date(Date.parse(t+"T12:00:00Z")+n*864e5).toISOString().slice(0,10);
  return{items:[
-  {d:t,kind:"ao",stage:"AMI",title:"Exemple fictif : AMI pour la supervision de travaux routiers",summary:"Exemple affiché en mode démonstration pour montrer la mise en page d'un avis : objet, bailleur, maître d'ouvrage et date limite.",countries:["CIV"],sectors:["transport","ingenierie"],funder:"Bailleur (exemple)",buyer:"Maître d'ouvrage (exemple)",deadline:add(8),source:"Source (exemple)",url:"#",score:5,why:"Exemple : mission de supervision routière, cœur de métier.",links:[]},
-  {d:t,kind:"ao",stage:"AO",title:"Exemple fictif : étude de faisabilité d'un réseau d'eau potable",summary:"Exemple de fiche d'appel d'offres.",countries:["SEN"],sectors:["eau"],funder:"Bailleur (exemple)",deadline:add(24),source:"Source (exemple)",url:"#",score:4,links:[]},
-  {d:t,kind:"actu",title:"Exemple fictif : financement annoncé pour un projet portuaire",summary:"Exemple d'actualité résumée en deux phrases.",countries:["CMR"],sectors:["transport"],source:"Média (exemple)",url:"#",score:4,links:[]},
+  {id:-1,d:t,kind:"ao",stage:"AMI",title:"Exemple fictif : AMI pour la supervision de travaux routiers",summary:"Exemple affiché en mode démonstration pour montrer la mise en page d'un avis : objet, bailleur, maître d'ouvrage et date limite.",countries:["CIV"],sectors:["transport","ingenierie"],funder:"Bailleur (exemple)",buyer:"Maître d'ouvrage (exemple)",deadline:add(8),source:"Source (exemple)",url:"#",score:5,why:"Exemple : mission de supervision routière, cœur de métier.",links:[]},
+  {id:-2,d:t,kind:"ao",stage:"AO",title:"Exemple fictif : étude de faisabilité d'un réseau d'eau potable",summary:"Exemple de fiche d'appel d'offres.",countries:["SEN"],sectors:["eau"],funder:"Bailleur (exemple)",deadline:add(24),source:"Source (exemple)",url:"#",score:4,links:[]},
+  {id:-3,d:t,kind:"actu",title:"Exemple fictif : financement annoncé pour un projet portuaire",summary:"Exemple d'actualité résumée en deux phrases.",countries:["CMR"],sectors:["transport"],source:"Média (exemple)",url:"#",score:4,links:[]},
   {d:t,kind:"contexte",stage:"Économie",title:"Exemple fictif : accord avec le FMI sur un nouveau programme",summary:"Exemple d'information générale importante sur un pays, affichée à part.",countries:["MDG"],sectors:[],source:"Média (exemple)",url:"#",score:4,why:"Exemple : peut débloquer des financements de bailleurs.",links:[]},
-  {d:t,kind:"concurrent",title:"Exemple fictif : un bureau d'études remporte un contrat",summary:"Exemple de veille concurrentielle.",countries:["KEN"],sectors:["ingenierie"],source:"Site (exemple)",url:"#",score:3,links:[]}],
+  {id:-4,d:t,kind:"concurrent",title:"Exemple fictif : un bureau d'études remporte un contrat",summary:"Exemple de veille concurrentielle.",countries:["KEN"],sectors:["ingenierie"],source:"Site (exemple)",url:"#",score:3,links:[]}],
  digests:[{d:t,data:{headline:"Exemple fictif : la synthèse du jour tient en une phrase.",points:["Premier point à retenir (exemple).","Deuxième point à retenir (exemple)."],countries:{CIV:"Exemple de paragraphe pour la Côte d'Ivoire.",CMR:"Exemple de paragraphe pour le Cameroun."},watch:["Exemple : échéance à surveiller."]}}],
  sources:[{id:1,name:"Banque mondiale (Procurement)",category:"bailleur",countries:"Afrique",mode:"API",wave:1,url:"https://projects.worldbank.org/en/projects-operations/procurement"}]}})();
 

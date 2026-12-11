@@ -106,3 +106,7 @@ grant select on public.items, public.digests, public.sources to anon;
 create policy "lecture publique" on public.items   for select to anon using (true);
 create policy "lecture publique" on public.digests for select to anon using (true);
 create policy "lecture publique" on public.sources for select to anon using (true);
+
+-- 7. Sélection de l'équipe (11/12/2026) : table public.selection, écriture seulement par la fonction
+--    toggle_selection() protégée par un code d'équipe (empreinte dans private.team_code).
+--    Détail et SQL complet : supabase/2026-12-11_selection.sql
