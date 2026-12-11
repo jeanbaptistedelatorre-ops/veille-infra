@@ -128,7 +128,7 @@ dialog.code label{display:block;font-weight:600;margin:12px 0 4px}
 dialog.code input{width:100%;border:1px solid var(--line);background:var(--chip);border-radius:8px;min-height:44px;padding:0 12px;font-size:17px}
 .banner{background:light-dark(#F9D59288,#F9D59222);border:1px solid var(--ocre);border-radius:10px;padding:8px 12px;margin-bottom:12px;font-size:14px}
 </style>
-<link rel="stylesheet" href="tri.css?v=poc-20261211-2">
+<link rel="stylesheet" href="tri.css?v=poc-20261211-3">
 </head>
 <body>
 
@@ -321,9 +321,9 @@ function card(i){
  const dueTxt=due==null?"":due<0?`Date limite passée · ${fmt(i.deadline)}`:due===0?"Remise aujourd'hui":`Remise le ${fmt(i.deadline,{day:"numeric",month:"short",year:"numeric"})} · J-${due}`;
  const links=(i.links||[]).filter(l=>l&&l.u).map(l=>`<a href="${esc(safeUrl(l.u))}" target="_blank" rel="noopener">${esc(l.s||"lien")}</a>`).join(" · ");
  const ctx=i.kind==="contexte";
- return `<article class="card${ctx?" ctx":""}">
+ return `<article class="card opportunity-preview${ctx?" ctx":""}" data-card-item="${esc(i.id)}">
   <div class="meta">${ctx?`<span class="ctxlab">⚑ Contexte pays</span>`:""}${i.stage?`<span class="tag st">${esc(i.stage)}</span>`:""}${ctyTags(i.countries)}${score(i.score)}<span>${esc(fmt(i.published_at||i.d))}</span>${ctx?"":starBtn(i)}</div>
-  <h3><a href="${esc(safeUrl(i.url))}" target="_blank" rel="noopener">${esc(i.title)}</a></h3>
+  <h3><button class="card-title" type="button" data-open-card="${esc(i.id)}" aria-label="Ouvrir la carte : ${esc(i.title)}">${esc(i.title)}</button></h3>
   ${dueTxt?`<div class="due ${due!=null&&due>=0&&due<=10?"soon":""}">${dueTxt}</div>`:""}
   ${i.summary?`<p>${esc(i.summary)}</p>`:""}
   ${i.why?`<p class="why">${esc(i.why)}</p>`:""}
@@ -428,7 +428,7 @@ const DEMO=(()=>{const t=todayISO(),add=n=>new Date(Date.parse(t+"T12:00:00Z")+n
  start(); // lecture ouverte à toute personne qui a le lien (connexion retirée le 08/12)
 })();
 </script>
-<script src="tri-core.js?v=poc-20261211-2"></script>
-<script src="tri-ui.js?v=poc-20261211-2"></script>
+<script src="tri-core.js?v=poc-20261211-3"></script>
+<script src="tri-ui.js?v=poc-20261211-3"></script>
 </body>
 </html>

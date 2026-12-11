@@ -20,3 +20,7 @@ Lire [docs/tri-quotidien.md](docs/tri-quotidien.md). Le DG a demandé un essai i
 L’interface est claire même avec un thème système sombre. Cartes compactes, glissement et boutons, recto-verso accessible au clavier, filtres repliables, annulation et reprise des passées. Les cartes déjà traitées ne reviennent que pour un changement important comparé à une valeur précédemment examinée. Les éléments gardés anciens restent récupérés par identifiant.
 
 Garder ne déclenche aucun transfert. Le transfert au Go/No-Go reste explicitement simulé. Ne pas mélanger le POC avec les travaux Auth/RLS reportés ni appliquer une migration pour débloquer l’essai. Les fonctions commerciales, affectations et tâches restent exclusivement dans SharePoint. Tests sans services réels : `npm test` et `npm run test:browser`, aperçu `python3 preview-local.py 8768`.
+
+## Carte commune aux rubriques
+
+Une opportunité conserve le même identifiant, les mêmes informations et le même choix personnel depuis Synthèse, Appels d’offres, Actualités, Concurrents, Sélection et À trier. Les listes ouvrent la fiche recto-verso avec Garder/Passer/Annuler ; les liens de source restent externes. Préserver le contexte de consultation et le retour du focus à la fermeture. Ne pas recréer un stockage par rubrique ou présenter cette cohérence entre vues comme une synchronisation entre utilisateurs. La fiche reste ouverte après un geste et signale un échec sans le confirmer.

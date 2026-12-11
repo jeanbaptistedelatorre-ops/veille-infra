@@ -37,3 +37,28 @@ nav.tabs{background:#fff}nav.tabs button{min-height:64px}nav.tabs button[aria-cu
 @media(max-width:360px){.top .wrap{gap:8px}.top .sp{display:none}.top h1{flex:1;font-size:21px}.top h1 small{font-size:10px}.top button.ic{font-size:12px}.tri-card{padding:15px}.tri-card h3{font-size:24px}.tri-tabs button{font-size:14px;padding-inline:8px}.tri-top .tri-link{font-size:13px}.tri-foot{gap:4px}.tri-flip{font-size:15px;padding-inline:9px}}
 @media(prefers-reduced-motion:reduce){.tri-card,.tri-turn{animation:none!important;transition:none!important}}
 @media print{.tri-actions,.tri-mode,nav.tabs,.filters,.tri-link,.tri-tabs,.tri-flip,.tri-swipe-label{display:none!important}.tri-card{box-shadow:none;break-inside:avoid}.tri-foot button{display:none}}
+
+/* Une fiche commune ouverte depuis chaque rubrique. */
+article[data-card-item]{cursor:pointer;transition:border-color .15s ease,box-shadow .15s ease}
+article[data-card-item]:hover,article[data-card-item]:focus-within{border-color:#c3a69b;box-shadow:0 3px 12px #2a232008}
+.card-title{display:block;width:100%;min-height:44px;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;line-height:inherit;text-align:left;cursor:pointer}
+.card-title:hover{text-decoration:underline;text-decoration-color:#c3a69b;text-underline-offset:3px}
+#opportunity-dialog{width:min(650px,calc(100% - 24px));max-height:calc(100dvh - 32px);margin:auto;padding:18px;border:1px solid var(--line);border-radius:22px;background:var(--bg);color:var(--ink);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;box-shadow:0 24px 80px #2a232040}
+#opportunity-dialog::backdrop{background:#2A232080;backdrop-filter:blur(2px)}
+html:has(#opportunity-dialog[open]){overflow:hidden}
+.opportunity-head{display:flex;justify-content:space-between;align-items:center;gap:12px;position:sticky;top:-18px;z-index:5;padding:12px 18px;margin:-18px -18px 12px;background:var(--bg);border-bottom:1px solid var(--line)}
+.opportunity-head h2,.opportunity-head>span{margin:0;font:600 22px "Barlow Condensed",sans-serif;color:var(--soft)}
+#opportunity-close{min-width:70px;min-height:44px;background:#fff}
+#opportunity-dialog .tri-card{margin-bottom:10px;max-width:none}
+.opportunity-choice{max-width:570px;margin:0 auto 10px;font-size:14px;color:var(--lat);font-weight:600}
+.opportunity-status{max-width:570px;margin:8px auto;font-size:13px;border-radius:8px;color:var(--ink)}
+.opportunity-status:not(:empty){padding:9px 11px;background:#fff;border-left:3px solid var(--ocre)}
+.opportunity-status.error{color:var(--lat);border-color:var(--lat)}
+#opportunity-dialog .opportunity-actions{bottom:-18px;margin-bottom:-18px;padding:10px 0 18px;background:var(--bg);max-width:none;z-index:4;gap:10px}
+#opportunity-dialog .opportunity-actions [data-undo]{grid-column:1 / -1;justify-self:center;min-height:40px;background:none;border-color:transparent;padding-block:4px}
+#opportunity-dialog .tri-caption{margin-bottom:6px}
+#opportunity-card .tri-back .tri-foot{position:static}
+@media(max-width:540px){#opportunity-dialog{width:calc(100% - 16px);max-height:calc(100dvh - 24px);padding:12px;border-radius:18px}.opportunity-head{top:-12px;margin:-12px -12px 10px;padding:8px 12px}.opportunity-head h2,.opportunity-head>span{font-size:20px}#opportunity-dialog .opportunity-actions{bottom:-12px;margin-bottom:-12px;padding-bottom:12px}.opportunity-choice{font-size:13px}.opportunity-status{font-size:12px}#opportunity-dialog .tri-card{padding:16px}.card-title{font-size:inherit}}
+@media(prefers-reduced-motion:reduce){article[data-card-item]{transition:none}}
+
+.opportunity-feedback{max-width:570px;margin:8px auto 12px}.opportunity-feedback>[data-undo]{display:block;margin:0 auto;min-height:40px;background:transparent;border-color:transparent}
