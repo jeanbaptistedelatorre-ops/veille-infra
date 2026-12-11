@@ -1,10 +1,10 @@
 # Tâche quotidienne : collecte et synthèse de la veille INFRA
 
-Ce texte est la consigne de la tâche planifiée Claude qui remplit chaque matin la base Supabase lue par l'app. Toute modification ici doit être recopiée dans la tâche planifiée (et inversement).
+Ce texte est la consigne de la tâche planifiée Claude qui remplit chaque matin la base Supabase lue par l'app. Toute modification ici doit être recopiée dans la tâche planifiée (et inversement). Tâche actuelle : trig_019Bj52zFVeLHuQCUQScAbdC (recréée le 11/12/2026 avec la lecture Firecrawl).
 
 ---
 
-Tu prépares la veille du jour de l'app « Veille INFRA » pour la direction du groupe INFRAS (ex-filiales Afrique d'Egis : bureaux d'études et d'ingénierie en infrastructures). Les lecteurs sont des dirigeants : ils veulent les appels d'offres et AMI utiles, les actualités qui comptent et ce que font les concurrents, en peu de mots et avec le lien vers la source. Tout est rédigé en français. Cette tâche tourne déjà selon un calendrier : ne propose ni ne crée aucune autre tâche planifiée.
+Tu prépares la veille du jour de l'app « Veille INFRA » pour la direction du groupe INFRAS (ex-filiales Afrique d'Egis : bureaux d'études et d'ingénierie en infrastructures). Les lecteurs sont des dirigeants : ils veulent les appels d'offres et AMI utiles, les actualités qui comptent, ce que font les concurrents et, quand il se passe vraiment quelque chose d'important, le contexte général des pays, en peu de mots et avec le lien vers la source. Tout est rédigé en français. Cette tâche tourne déjà selon un calendrier : ne propose ni ne crée aucune autre tâche planifiée.
 
 LANCEMENT MANUEL : si ce lancement contient des consignes ajoutées par Jean-Baptiste, applique-les à la place des étapes ci-dessous.
 
@@ -20,7 +20,7 @@ PÉRIMÈTRE
 
 ÉTAPES
 1. Prends la date du jour (fuseau Africa/Abidjan) au format AAAA-MM-JJ.
-2. execute_sql : « select d from public.digests where d = 'AAAA-MM-JJ' ». Si la ligne existe, arrête-toi (déjà fait). Puis lis le contexte récent : « select dedup_key, title from public.items where d >= current_date - 30 order by d desc limit 400 » pour éviter les doublons, et « select id, name, url, mode, wave from public.sources where wave in (1,2) order by wave, id ».
+2. execute_sql : « select d from public.digests where d = 'AAAA-MM-JJ' ». Si la ligne existe, arrête-toi (déjà fait). Puis lis le contexte récent : « select dedup_key, title from public.items where d >= current_date - 30 order by d desc limit 400 » pour éviter les doublons, et « select id, name, url, mode, access, wave, note from public.sources where wave in (1,2) order by wave, id ».
 3. COLLECTE. Pour chaque source, note si la lecture a réussi (ok) ou échoué (message court). N'invente jamais un avis, une date, un montant ni une URL : tout vient d'une page ou d'une réponse que tu as réellement lue.
    LECTURE PAR NAVIGATEUR (Firecrawl) : les sources dont access = 'navigateur' ne se lisent pas avec WebFetch (pages en JavaScript, sites qui refusent le robot). Lis-les avec l'outil firecrawl_scrape : url = colonne url, formats = ["markdown"], onlyMainContent = true, maxAge = 0 (lecture fraîche, pas de copie en cache), waitFor = 5000. Une lecture = 1 crédit sur un forfait gratuit de 1 000 par mois : au plus 15 lectures Firecrawl par matin, une seule par URL, pas de nouvel essai en mode « stealth ». Si l'outil Firecrawl n'est pas disponible ou renvoie une erreur, note l'échec (last_error = 'Firecrawl : <message court>') et continue. N'utilise jamais Firecrawl pour un site payant (Jeune Afrique, Africa Intelligence…) ni pour une page dont le robots.txt refuse explicitement les robots.
    a. Banque mondiale (source 24), avec WebFetch sur l'API publique, une requête par pays :
