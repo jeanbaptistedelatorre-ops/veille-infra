@@ -64,7 +64,7 @@ const cardId=page=>page.locator('#tri-card').getAttribute('data-item');
 const selection=page=>page.locator('nav [data-v="sel"]').click();
 
 test('POC : ouverture sur À trier, premier Garder sans code, persistance après rechargement et aucun transfert',async t=>{
- const a=await app(t),p=a.page;assert.equal(await p.locator('#v-tri').isVisible(),true);assert.equal(await cardId(p),'1');
+ const a=await app(t),p=a.page;assert.equal(await p.locator('#v-tri').isVisible(),true);assert.equal(await cardId(p),'1');assert.equal(await p.locator('#tri-person-label').isVisible(),false,'aucun rôle fictif dans le parcours public');
  await p.locator('#v-tri [data-keep="1"]').click();await kept(p,1);assert.equal(await p.locator('dialog[open]').count(),0);assert.deepEqual((await a.state()).transfers,{});
  await p.reload({waitUntil:'networkidle'});await selection(p);assert.match(await p.locator('#v-sel').innerText(),/Étude de pont test/);
  assert.equal((await a.state()).choices[ACTOR][1].action,'keep');assert.match(await p.locator('#tri-mode-text').innerText(),/essai|démonstration/i);

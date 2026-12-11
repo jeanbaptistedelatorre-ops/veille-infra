@@ -1,4 +1,5 @@
 /* POC de tri — charte INFRAS, surfaces claires et cartes tactiles. */
+[hidden]{display:none!important}
 :root{color-scheme:light;--bg:#F5F1EB;--card:#fff;--ink:#2A2320;--soft:#746F6B;--line:#e6e0d8;--lat:#952822;--brique:#6B1A14;--chip:#fff;--chipon:#952822;--ok:#3f6b3a;--warn:#A8442D}
 :root[data-theme=dark]{color-scheme:light}
 .top{background:#fff;color:var(--ink);border-top:3px solid var(--lat);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
