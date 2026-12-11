@@ -1,0 +1,13 @@
+{
+  "name": "veille-infra",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Veille infrastructures et présélection INFRAS",
+  "scripts": {
+    "test": "node --test tests/tri-core.cjs",
+    "test:browser": "node --test tests/tri-browser.cjs tests/tri-public.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.66.0"
+  }
+}

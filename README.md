@@ -1,14 +1,39 @@
 # Veille INFRA
 
-Application installable (iPhone, Android, ordinateur) de veille infrastructures Afrique pour le groupe INFRAS : synthèse du jour, appels d'offres et AMI, actualités, concurrents, sur 8 pays (Cameroun, Côte d'Ivoire, Sénégal, Madagascar, Kenya, Rwanda, Guinée, Congo-Brazzaville).
+Application de veille infrastructures Afrique : synthèse du jour, appels d’offres et AMI, actualités et concurrents sur huit pays.
 
-- **App** : page web statique (`index.html`, `sw.js`, `manifest.webmanifest`) publiée par GitHub Pages. Aucune donnée dans ce dépôt.
-- **Données** : base Supabase `veille-infra` (tables `items`, `digests`, `sources`, `allowed_emails`). Lecture réservée aux emails autorisés (RLS), connexion par code reçu par email.
-- **Alimentation** : une tâche Claude planifiée chaque matin collecte les sources prioritaires, note leur pertinence, résume et écrit la synthèse dans Supabase (`docs/tache-quotidienne.md`). Une seconde tâche, l'après-midi du lundi au samedi, lit en rotation les autres sources lisibles pour que chacune soit vue au moins une fois par semaine (`docs/tache-rotation.md`).
-- **Schéma** : `supabase/schema.sql` ; référentiel des sources : `supabase/seed_sources.sql` (231 sources, référentiel V2).
+## Tri quotidien
 
-Installer sur téléphone : ouvrir l'adresse GitHub Pages dans Safari (iPhone) ou Chrome (Android), puis « Ajouter à l'écran d'accueil ».
+Une carte à la fois, avec filtres pays/secteur/recherche, détail et source : **Garder** ajoute à la présélection ; **Passer** écarte uniquement pour ce navigateur. Le geste tactile complète les boutons. Le dernier choix personnel peut être annulé et les offres passées restent consultables.
 
-Aperçu sans base : ajouter `?demo` à l'adresse (exemples fictifs).
+Le tableau de présélection distingue les choix de cet appareil et la sélection commune. Une carte déjà traitée n’est reproposée que si une donnée importante a changé depuis sa lecture. Le transfert au Go/No-Go reste séparé et **simulé** : aucune ligne SharePoint réelle n’est créée. Décision, affectation, tâches et suivi des offres restent dans SharePoint.
 
-Ajouter une personne : `insert into public.allowed_emails (email, name) values ('prenom.nom@domaine', 'Prénom Nom');`
+## Essayer sans services distants
+
+```sh
+python3 preview-local.py 8768 --open
+```
+
+Ouvrir http://127.0.0.1:8768/?demo et conserver le terminal ouvert. Sur macOS, `Ouvrir-Tri-Local.command` effectue ce lancement. Les exemples sont fictifs, les rôles sont simulés et les choix restent sur ce navigateur. Le serveur écoute uniquement sur le poste, retire les appels distants et utilise les polices locales. `Ctrl+C` l’arrête.
+
+## Données et accès de cette branche
+
+Cette évolution s’appuie sur la proposition de sélection de la PR #6 : lecture publique existante, ajout collectif protégé par code d’équipe. Le prénom associé au code est déclaratif. Les choix personnels sont ceux de **cet appareil**, pas ceux d’une identité authentifiée ni synchronisée entre appareils.
+
+Les contrats de base sont dans `supabase/schema.sql` et `supabase/2026-12-11_selection.sql`, hérités de la PR #6 et inchangés ici. Le dépôt de ce code n’applique aucune migration et ne configure pas le code d’équipe. Une sélection distante indisponible est signalée ; Garder n’est confirmé qu’après ajout et relecture réussis.
+
+Les propositions locales d’authentification et de RLS reportées ne font pas partie de cette branche. Les procédures de collecte (`docs/tache-quotidienne.md`, `docs/tache-rotation.md`) sont conservées.
+
+## Vérifier
+
+```sh
+node --test tests/tri-core.cjs
+npm ci
+npx playwright install chromium
+# Dans un autre terminal, laisser tourner preview-local.py :
+npm run test:browser
+```
+
+Pour utiliser Chrome déjà installé : définir `CHROME_PATH` vers l’exécutable. `VEILLE_TEST_URL` permet un autre port local et `VEILLE_TEST_OUTPUT` un dossier de captures. Les tests utilisent des profils isolés et des doubles du service ; aucune donnée distante n’est modifiée.
+
+[Comportement détaillé, limites et reprise](docs/tri-quotidien.md). Les licences des polices embarquées sont dans `tri-fonts/`.
