@@ -9,7 +9,7 @@ import re
 import sys
 
 ROOT = Path(__file__).resolve().parent
-ALLOWED = {'index.html','tri.css','tri-core.js','tri-ui.js','favicon.svg','logo-light.svg'}
+ALLOWED = {'index.html','tri.css','tri-core.js','tri-ui.js','favicon.svg','logo-light.svg','logo.svg'}
 FONTS = {'BarlowCondensed-SemiBold.ttf','BarlowCondensed-Bold.ttf','SourceSans3-Regular.ttf','SourceSans3-SemiBold.ttf'}
 class Handler(SimpleHTTPRequestHandler):
     def do_GET(self):
