@@ -1,5 +1,5 @@
-const C="veille-infra-poc-v6";
-const CORE=["./","index.html","config.js","manifest.webmanifest","icon-192.png","icon-512.png","icon-180.png","favicon.svg","logo-light.svg","logo.svg","tri-core.js","tri-ui.js","tri.css"];
+const C="veille-infra-poc-v7";
+const CORE=["./","index.html","config.js","manifest.webmanifest","icon-192.png","icon-512.png","icon-180.png","favicon.svg","logo-light.svg","logo.svg","tri-core.js?v=poc-20261211-2","tri-ui.js?v=poc-20261211-2","tri.css?v=poc-20261211-2"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)));self.skipWaiting()});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim()});
 self.addEventListener("fetch",e=>{
