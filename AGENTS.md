@@ -12,3 +12,7 @@ App de veille infrastructures Afrique pour la direction d'INFRAS (8 pays : CMR, 
 - Charte : Laterite #952822, Sable #F9D592, Brique #6B1A14, Argile #A8442D, Ocre #C49A3C, Pierre claire #F5F1EB, Bitume #2A2320 ; Barlow Condensed (titres), Source Sans 3 (texte).
 - Dossier de réflexion (sources, automatisation) : sur le Mac de Jean-Baptiste, `INFRA/01_FRA_Inframan/App-Veille-INFRA/` (son propre AGENTS.md).
 - Règles : français partout ; ne jamais inventer un avis, une date ou une URL ; ne pas modifier le schéma sans mettre à jour `supabase/schema.sql`.
+
+## Tri quotidien
+
+Lire [docs/tri-quotidien.md](docs/tri-quotidien.md). `tri-core.js`, `tri-ui.js` et `tri.css` sont raccordés à l’index et au contrat de sélection par code d’équipe. Les choix sont personnels au navigateur (`device`), pas à une identité vérifiée. Garder ajoute seulement ; Passer et Annuler ne retirent jamais une sélection collective. Le transfert au Go/No-Go reste explicitement simulé. Ne pas mélanger cette branche avec les travaux Auth/RLS reportés. Tests sans services réels : `npm test` et `npm run test:browser`, aperçu `python3 preview-local.py 8768`.
